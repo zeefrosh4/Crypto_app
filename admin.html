@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>ZEEFROSH Admin</title>
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+<style>
+*{box-sizing:border-box} body{margin:0;font-family:Arial;background:#0a0a00;color:#fff;padding-bottom:20px}
+.top{display:flex;justify-content:space-between;align-items:center;padding:14px;background:#000} .logo{font-weight:900;font-size:24px;color:#FFD700}
+.card{background:linear-gradient(145deg,#1a1500,#0a0a00);border:1px solid #FFD70055;padding:16px;border-radius:20px;margin:12px}
+button{width:100%;padding:12px;border:0;border-radius:14px;background:#FFD700;color:#000;font-weight:900;margin-top:8px} button.red{background:#ef4444;color:#fff}
+input{width:100%;padding:12px;border-radius:12px;border:1px solid #444400;background:#111100;color:#fff;margin-top:8px}
+.task{background:#111100;border:1px solid #FFD70044;padding:12px;border-radius:14px;margin-top:10px;word-break:break-word}
+.chatMsg{background:#222200;padding:8px;border-radius:12px;margin-top:6px} .chatAdmin{background:#FFD700;color:#000}
+.small{font-size:12px;color:#aaa} .goldText{color:#FFD700} img{max-width:100%;border-radius:10px;margin-top:6px}
+</style>
+</head>
+<body>
+<div class="top"><div class="logo">ZEEFROSH ADMIN</div><button id="out" onclick="auth.signOut()" style="width:auto;display:none;margin:0">Logout</button></div>
+
+<div id="login" class="card"><h3 class="goldText">Admin Login</h3><input id="email" type="email" placeholder="Admin email"><input id="pass" type="password" placeholder="Password"><button onclick="login()">Login</button></div>
+
+<div id="panel" style="display:none">
+<div class="card"><h3 class="goldText">Add Task</h3><input id="nt" placeholder="Task title"><input id="np" type="number" placeholder="Pay ₦ e.g 50"><input id="nl" placeholder="Task link https://..."><button onclick="addTask()">+ Add Task</button><h4>All Tasks</h4><div id="tasks"></div></div>
+<div class="card"><h3 class="goldText">Pending Proofs</h3><div id="subs"></div></div>
+<div class="card"><h3 class="goldText">Pending Withdraws</h3><div id="wds"></div></div>
+<div class="card"><h3 class="goldText">Support Chat</h3><div id="chat"></div></div>
+</div>
+
+<script>
+const cfg={apiKey:"AIzaSyC5ghQTKpMkgQTyhadHom6gKVu3o7_gXgo",authDomain:"zeefrosh.firebaseapp.com",projectId:"zeefrosh",storageBucket:"zeefrosh.firebasestorage.app",messagingSenderId:"105306614594",appId:"1:105306614594:web:81f1ad9aefba96606fb6db"};
+firebase.initializeApp(cfg);
+const auth=firebase.auth(),db=firebase.firestore(),FV=firebase.firestore.FieldValue,$=id=>document.getElementById(id),EST={serverTimestamps:'estimate'};
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let un=[];
+const show=v=>{$('login').style.display=v?'none':'block';$('panel').style.display=v?'block':'none';$('out').style.display=v?'block':'none'};
+async function login(){try{await auth.signInWithEmailAndPassword($('email').value.trim().toLowerCase(),$('pass').value)}catch(e){alert('Wrong email or password')}}
+
+// The server decides who is admin: only the admin UID in the Firestore rules can read meta/adminCheck.
+auth.onAuthStateChanged(async u=>{un.forEach(f=>f());un=[];if(!u){show(false);return}
+ try{await db.collection('meta').doc('adminCheck').get()}catch(e){alert('This account is not admin.');auth.signOut();return}
+ show(true);const c=n=>db.collection(n),f=e=>console.error(e);
+ un.push(c('tasks').onSnapshot(s=>{$('tasks').innerHTML=s.docs.map(d=>`<div class="task">${esc(d.data().title)} - ₦${Number(d.data().pay)||0}<button class="red" onclick="delTask('${esc(d.id)}')">Delete</button></div>`).join('')||'No task'},f));
+ un.push(c('submissions').where('status','==','pending').onSnapshot(s=>{$('subs').innerHTML=s.docs.map(d=>{const x=d.data(),id=esc(d.id);return `<div class="task">${esc(x.email)} - ${esc(x.title)} - ₦${Number(x.pay)||0}<details><summary>View proof</summary>${String(x.proof).startsWith('data:image/')?`<img src="${esc(x.proof)}">`:'No image'}</details><button onclick="approve('${id}')">Approve + Pay</button><button class="red" onclick="reject('${id}')">Reject</button></div>`}).join('')||'None'},f));
+ un.push(c('withdrawals').where('status','==','pending').onSnapshot(s=>{$('wds').innerHTML=s.docs.map(d=>{const x=d.data(),id=esc(d.id);return `<div class="task">${esc(x.email)}<br>${esc(x.cur)} ₦${Number(x.amt).toFixed(2)}<br>${Object.keys(x.detail||{}).map(k=>esc(k)+': '+esc(x.detail[k])).join('<br>')}<button onclick="paid('${id}')">Mark Paid</button><button class="red" onclick="refuse('${id}')">Reject + Refund</button></div>`}).join('')||'None'},f));
+ un.push(c('chats').orderBy('createdAt','desc').limit(150).onSnapshot(s=>{const g={};s.docs.forEach(d=>{const x=d.data(EST);(g[x.uid]=g[x.uid]||[]).push(x)});
+  $('chat').innerHTML=Object.keys(g).map(u=>{const m=g[u].slice(0,6).reverse();return `<div class="task"><b>${esc(m[0].email)}</b>${m.map(x=>`<div class="chatMsg ${x.from==='admin'?'chatAdmin':''}">${esc(x.msg)}</div>`).join('')}<button onclick="reply('${esc(u)}','${esc(m[0].email)}')">💬 Reply</button></div>`}).join('')||'None'},f));
+});
+
+async function addTask(){const title=$('nt').value.trim(),pay=+$('np').value,link=$('nl').value.trim();if(!title||!(pay>0)||!/^https?:\/\//i.test(link))return alert('Fill all. Link must start with https://');try{await db.collection('tasks').add({title,pay,link,createdAt:FV.serverTimestamp()});['nt','np','nl'].forEach(i=>$(i).value='')}catch(e){alert(e.message)}}
+async function delTask(id){if(confirm('Delete this task?'))try{await db.collection('tasks').doc(id).delete()}catch(e){alert(e.message)}}
+async function approve(id){try{await db.runTransaction(async t=>{const r=db.collection('submissions').doc(id),s=await t.get(r);if(!s.exists||s.data().status!=='pending')throw new Error('Already handled');t.update(r,{status:'approved',proof:''});t.update(db.collection('users').doc(s.data().uid),{balance:FV.increment(s.data().pay)})})}catch(e){alert(e.message)}}
+async function reject(id){try{await db.collection('submissions').doc(id).update({status:'rejected',proof:''})}catch(e){alert(e.message)}}
+async function paid(id){try{await db.collection('withdrawals').doc(id).update({status:'paid'})}catch(e){alert(e.message)}}
+async function refuse(id){if(!confirm('Reject and refund this withdrawal?'))return;try{await db.runTransaction(async t=>{const r=db.collection('withdrawals').doc(id),s=await t.get(r);if(!s.exists||s.data().status!=='pending')throw new Error('Already handled');t.update(r,{status:'rejected'});t.update(db.collection('users').doc(s.data().uid),{balance:FV.increment(s.data().amt)})})}catch(e){alert(e.message)}}
+async function reply(uid,email){const m=prompt('Reply to '+email+':');if(!m)return;try{await db.collection('chats').add({uid,email,from:'admin',msg:m.slice(0,500),createdAt:FV.serverTimestamp()})}catch(e){alert(e.message)}}
+</script>
+</body>
+</html>
