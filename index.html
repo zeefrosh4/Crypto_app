@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>ZEEFROSH - Gold Mining</title>
 <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
 <style>
 *{box-sizing:border-box} body{margin:0;font-family:Arial;background:#0a0a00;color:#fff;padding-bottom:20px}
@@ -19,65 +20,90 @@ input,select,textarea{width:100%;padding:12px;border-radius:12px;border:1px soli
 .tabs{display:flex;gap:8px;margin:12px} .tabs button{background:#222200;color:#aaa} .tabs button.on{background:#FFD700;color:#000}
 .page{display:none} .page.on{display:block}
 .adBox{background:#fff;border-radius:14px;padding:8px;margin:12px;text-align:center;color:#000}
-.adminDot{position:fixed;bottom:10px;right:10px;width:50px;height:50px;opacity:.6;background:#FFD700;border-radius:50%;z-index:9999;display:flex;align-items:center;justify-content:center;font-size:22px;cursor:pointer}
-.small{font-size:12px;color:#aaa} .goldText{color:#FFD700} .refBox{background:#FFD700;color:#000;padding:12px;border-radius:12px;word-break:break-all;font-weight:700}
+.small{font-size:12px;color:#aaa} .goldText{color:#FFD700}
 </style>
 <script data-cfasync="false" src="https://bauval.org/14/5acf5ef5add7726e3d6b769a4dc7e1c8"></script>
 </head>
 <body>
 <div class="top"><div class="logo">ZEEFROSH 🥇</div><div style="background:#FFD700;color:#000;padding:6px 12px;border-radius:20px;font-weight:900">₦<span id="balNaira">0</span></div></div>
-<div id="auth" class="card"><h2 class="goldText">Login / Register</h2><input id="email" placeholder="Email"><input id="pass" type="password" placeholder="Password"><button onclick="login()">Login / Create Account</button><p class="small">One Device = One Account • Gold Mining</p></div>
+
+<div id="auth" class="card"><h2 class="goldText">Login / Register</h2><input id="email" type="email" placeholder="Email"><input id="pass" type="password" placeholder="Password (min 6)"><button onclick="login()">Login</button><button class="dark" onclick="register()">Create Account</button><p class="small"><a href="#" onclick="reset();return false" style="color:#FFD700">Forgot password?</a></p></div>
+
 <div id="app" style="display:none">
-<div id="mainMine" class="card" style="text-align:center"><p class="small">TOTAL GOLD BALANCE</p><h1 style="margin:0;font-size:36px;color:#FFD700">₦<span id="bal">0</span></h1><p class="small">≈ $<span id="balUSD">0.00</span> • Hash: <span id="hash">0</span> H/s • Rate: $1 = ₦1000</p><div id="circle" class="mineCircle"><div style="font-size:44px">🥇</div><b id="mineStatus" class="goldText">STOPPED</b><span class="small">+₦0.0017 / sec • ~₦147 / 24hrs</span></div><button id="mineBtn" onclick="toggleMine()">▶ START GOLD MINING</button><div style="display:flex;gap:8px"><button class="dark" onclick="showPage('tasks')">📋 TASKS</button><button onclick="showPage('wallet')">💰 WITHDRAW</button></div></div>
+<div class="card" style="text-align:center"><p class="small">TOTAL GOLD BALANCE</p><h1 style="margin:0;font-size:36px;color:#FFD700">₦<span id="bal">0</span></h1><p class="small">≈ $<span id="balUSD">0.00</span> • Hash: <span id="hash">0</span> H/s • Rate: $1 = ₦1000</p><div id="circle" class="mineCircle"><div style="font-size:44px">🥇</div><b id="mineStatus" class="goldText">STOPPED</b><span class="small">+₦0.0017 / sec • ~₦147 / 24hrs</span></div><button id="mineBtn" onclick="toggleMine()">▶ START GOLD MINING</button><div style="display:flex;gap:8px"><button class="dark" onclick="showPage('tasks')">📋 TASKS</button><button onclick="showPage('wallet')">💰 WITHDRAW</button></div></div>
+
 <div class="adBox"><b style="font-size:11px">ADVERTISEMENT</b><br><script>atOptions={'key':'d09ed80446f4c280d5c08f3278e510cd','format':'iframe','height':250,'width':300,'params':{}};</script><script src="https://bauval.org/22/d09ed80446f4c280d5c08f3278e510cd"></script></div>
+
 <div class="tabs"><button id="tab-tasks" class="on" onclick="showPage('tasks')">Tasks</button><button id="tab-wallet" onclick="showPage('wallet')">Wallet</button><button id="tab-support" onclick="showPage('support')">Support</button><button id="tab-profile" onclick="showPage('profile')">Profile</button></div>
-<div id="page-tasks" class="page on"><div class="card"><h3 class="goldText">📋 Tasks</h3><p class="small">Admin go add task.</p><div id="tasks"></div></div></div>
+
+<div id="page-tasks" class="page on"><div class="card"><h3 class="goldText">📋 Tasks</h3><div id="tasks"></div></div></div>
+
 <div id="page-wallet" class="page"><div class="card"><h3 class="goldText">💰 Withdraw / Convert</h3><p>Balance: ₦<span id="bal3">0</span> | $<span id="balUSD2">0</span></p><p class="small">Minimum Withdraw: ₦500</p><select id="wCur" onchange="toggleW()"><option value="NGN">Withdraw in ₦ Naira - Opay / Bank</option><option value="USDT">Withdraw in USDT - Binance / Trust Wallet</option><option value="USD">Withdraw in $ Dollar</option></select><input id="wAmt" type="number" placeholder="Amount"><div id="wNaira"><select id="wBank"><option>Opay</option><option>Palmpay</option><option>Moniepoint</option><option>First Bank</option><option>Access Bank</option><option>GTBank</option></select><input id="wAcc" placeholder="Account Number"><input id="wName" placeholder="Account Name"></div><div id="wCrypto" style="display:none"><input id="wWallet" placeholder="Wallet Address"><input id="wNetwork" placeholder="Network e.g TRC20"></div><button onclick="withdraw()">Request Withdraw</button><div id="history" style="margin-top:10px"></div></div></div>
-<div id="page-support" class="page"><div class="card"><h3 class="goldText">💬 Support Chat</h3><p class="small">Send message, Admin go reply you here.</p><div id="chatBox"></div><textarea id="complaint" placeholder="Write your message..."></textarea><button onclick="complain()">Send Message</button></div></div>
-<div id="page-profile" class="page"><div class="card"><h3 class="goldText">👤 Profile</h3><p id="pEmail"></p><p class="small">Device: <span id="pDevice"></span></p><button class="red" onclick="logout()">Logout</button><button class="dark" onclick="openAdmin()">⚙️ Admin Login</button></div><div class="card"><h3 class="goldText">🔥 Refer & Earn</h3><p class="small">Share your link, if person join, you get <b>₦50 bonus</b></p><div class="refBox" id="refLink"></div><button onclick="copyRef()">📋 Copy Referral Link</button><p class="small">My Referrals: <b id="refCount">0</b> • Referral Earnings: ₦<span id="refEarn">0</span></p></div></div>
-<div id="page-admin" class="page"><div class="card"><button onclick="backFromAdmin()">⬅ Back to App</button><h3 class="goldText">ADMIN PANEL - GOLD</h3><input id="newTitle" placeholder="Task Title"><input id="newPay" type="number" placeholder="Pay ₦ e.g 50"><input id="newLink" placeholder="Task Link https://..."><button onclick="addTask()">+ Add Task</button><h4>All Tasks</h4><div id="adminTasks"></div><h4>Pending Approvals</h4><div id="adminList"></div><h4>Withdraws</h4><div id="adminWithdraws"></div><h4>Support Chat - Reply Users</h4><div id="adminComplaints"></div></div></div>
-</div><div class="adminDot" onclick="openAdmin()">⚙️</div>
+
+<div id="page-support" class="page"><div class="card"><h3 class="goldText">💬 Support Chat</h3><p class="small">Send message, Admin go reply you here.</p><div id="chatBox"></div><textarea id="complaint" maxlength="500" placeholder="Write your message..."></textarea><button onclick="complain()">Send Message</button></div></div>
+
+<div id="page-profile" class="page"><div class="card"><h3 class="goldText">👤 Profile</h3><p id="pEmail"></p><button class="red" onclick="auth.signOut()">Logout</button></div></div>
+</div>
+
 <script>
-const firebaseConfig = PASTE_YOUR_FIREBASE_CONFIG_HERE;
-firebase.initializeApp(firebaseConfig); const dbFB=firebase.firestore();
-const ADMIN="habeebadekunlesamson@gmail.com"; const RATE=1000; const MINE_RATE=0.0017; const REF_BONUS=50; const MIN_WITHDRAW=500;
-let device=localStorage.getItem('zf_device')||('DEV-'+Math.random().toString(36).slice(2,10).toUpperCase()); localStorage.setItem('zf_device',device);
-let user=JSON.parse(localStorage.getItem('zf_user')||'null'); let allUsers=JSON.parse(localStorage.getItem('zf_allUsers')||'{}');
-let tasks=[]; let pendings=[]; let chats=[]; let withdraws=[];
-let mining=localStorage.getItem('zf_mining')==='1', mineInt=null; let lastMineTime=parseInt(localStorage.getItem('zf_lastMine')||Date.now());
-function save(){localStorage.setItem('zf_allUsers',JSON.stringify(allUsers)); if(user) localStorage.setItem('zf_user',JSON.stringify(user));}
-function showPage(p){document.querySelectorAll('.page').forEach(x=>x.classList.remove('on')); document.getElementById('page-'+p).classList.add('on'); document.querySelectorAll('.tabs button').forEach(b=>b.classList.remove('on')); let t=document.getElementById('tab-'+p); if(t) t.classList.add('on'); if(p==='support') renderChat(); if(p==='profile') renderRef();}
-function updateBal(){if(!user) return; document.getElementById('bal').innerText=user.balance.toFixed(2); document.getElementById('balNaira').innerText=Math.floor(user.balance); document.getElementById('bal3').innerText=user.balance.toFixed(2); let usd=(user.balance/RATE).toFixed(4); document.getElementById('balUSD').innerText=usd; document.getElementById('balUSD2').innerText=usd; document.getElementById('hash').innerText=mining?450:0;}
-function getRefCode(){let p=new URLSearchParams(location.search); return p.get('ref')||null;}
-function login(){let e=document.getElementById('email').value.trim().toLowerCase(); let p=document.getElementById('pass').value.trim(); if(!e||!p) return alert("Put email & password"); if(allUsers[device]&&allUsers[device].email!==e) return alert("This phone don get account: "+allUsers[device].email); if(allUsers[device]&&allUsers[device].pass!==p) return alert("Wrong password"); let isNew=!allUsers[device]; if(isNew){let myCode='ZF'+Math.random().toString(36).slice(2,7).toUpperCase(); allUsers[device]={email:e,pass:p,balance:0,done:[],myCode:myCode,refs:0,refEarn:0}; let refCode=getRefCode(); if(refCode){for(let d in allUsers){if(allUsers[d].myCode===refCode){allUsers[d].balance=(allUsers[d].balance||0)+REF_BONUS; allUsers[d].refs=(allUsers[d].refs||0)+1; allUsers[d].refEarn=(allUsers[d].refEarn||0)+REF_BONUS;}}}} user={email:e,pass:p,balance:allUsers[device].balance||0,done:allUsers[device].done||[],myCode:allUsers[device].myCode,refs:allUsers[device].refs||0,refEarn:allUsers[device].refEarn||0}; save(); showApp();}
-function showApp(){if(!user) return; document.getElementById('auth').style.display='none'; document.getElementById('app').style.display='block'; document.getElementById('pEmail').innerText=user.email; document.getElementById('pDevice').innerText=device; updateBal(); renderTasks(); renderHistory(); renderChat(); renderRef();}
-function renderRef(){if(!user) return; let code=user.myCode||'ZF123'; let link=location.origin+location.pathname+"?ref="+code; document.getElementById('refLink').innerText=link; document.getElementById('refCount').innerText=allUsers[device]?.refs||0; document.getElementById('refEarn').innerText=allUsers[device]?.refEarn||0;}
-function copyRef(){let t=document.getElementById('refLink').innerText; navigator.clipboard.writeText(t).then(()=>alert("Referral link copied!"));}
-function startMiningInterval(){ if(mineInt) clearInterval(mineInt); mineInt=setInterval(()=>{ user.balance+=MINE_RATE; allUsers[device].balance=user.balance; localStorage.setItem('zf_lastMine', Date.now().toString()); save(); updateBal(); },1000); }
-function toggleMine(){if(!user) return alert("Login first"); mining=!mining; localStorage.setItem('zf_mining', mining?'1':'0'); localStorage.setItem('zf_lastMine', Date.now().toString()); document.getElementById('circle').classList.toggle('mining',mining); document.getElementById('mineStatus').innerText=mining?"GOLD MINING...":"STOPPED"; document.getElementById('mineBtn').innerText=mining?"⏸ STOP MINING":"▶ START GOLD MINING"; if(mining){ startMiningInterval(); } else { clearInterval(mineInt); } updateBal();}
-function renderTasks(){if(!user) return; let h=""; if(tasks.length===0) h="<p class='small'>No task yet. Admin go add.</p>"; tasks.forEach(t=>{let done=user.done.includes(t.id); let pend=pendings.find(x=>x.email===user.email&&x.taskId===t.id); h+=`<div class="task"><b>${t.title}</b><br>Pay: ₦${t.pay}<br>${done?'<b style="color:#FFD700">✅ DONE</b>':pend?'<b>⏳ Waiting Admin</b>':`<button onclick="startTask('${t.id}')">Start Task</button><div id="timer-${t.id}" class="small"></div><div id="proof-${t.id}" style="display:none"><input type="file" id="file-${t.id}" accept="image/*"><button onclick="submitProof('${t.id}')">Submit Proof</button></div>`}</div>`}); document.getElementById('tasks').innerHTML=h;}
-function startTask(id){let t=tasks.find(x=>x.id===id); window.open(t.link,'_blank'); let sec=20; let el=document.getElementById('timer-'+id); el.innerHTML="Wait "+sec+" secs..."; let iv=setInterval(()=>{sec--; el.innerHTML="Wait "+sec+" secs..."; if(sec<=0){clearInterval(iv); el.innerHTML="✅ Time done! Upload proof"; document.getElementById('proof-'+id).style.display='block';}},1000);}
-async function submitProof(id){let f=document.getElementById('file-'+id).files[0]; if(!f) return alert("Upload screenshot"); let t=tasks.find(x=>x.id===id); let np={id:'P'+Date.now(),email:user.email,taskId:id,title:t.title,pay:t.pay,proof:f.name}; try{ await dbFB.collection("pendings").doc(np.id).set(np); }catch(e){ alert(e.message); } alert("Proof sent!"); renderTasks();}
-function toggleW(){let c=document.getElementById('wCur').value; document.getElementById('wNaira').style.display=c==='NGN'?'block':'none'; document.getElementById('wCrypto').style.display=c==='NGN'?'none':'block';}
-async function withdraw(){let cur=document.getElementById('wCur').value; let amt=+document.getElementById('wAmt').value; let detail=cur==='NGN'?document.getElementById('wBank').value+" "+document.getElementById('wAcc').value+" "+document.getElementById('wName').value:document.getElementById('wWallet').value+" "+document.getElementById('wNetwork').value; if(!amt) return alert("Put amount"); if(cur!=='NGN') amt=amt*RATE; if(amt<MIN_WITHDRAW) return alert("Minimum withdraw na ₦"+MIN_WITHDRAW); if(amt>user.balance) return alert("Balance no reach"); user.balance-=amt; allUsers[device].balance=user.balance; let w={id:'W'+Date.now(),email:user.email,amt,cur,detail}; try{ await dbFB.collection("withdraws").doc(w.id).set(w); }catch(e){ alert(e.message); } save(); updateBal(); alert("Withdraw request sent!"); renderHistory();}
-async function complain(){let c=document.getElementById('complaint').value.trim(); if(!c) return alert("Write message"); let m={id:'C'+Date.now(),email:user?.email||'Guest',from:'user',msg:c,time:new Date().toLocaleString()}; try{ await dbFB.collection("chats").doc(m.id).set(m); }catch(e){} document.getElementById('complaint').value=""; renderChat(); alert("Message sent!");}
-function renderChat(){if(!user) return; let h=""; chats.filter(x=>x.email===user.email).forEach(c=>{h+=`<div class="chatMsg ${c.from==='admin'?'chatAdmin':''}"><b>${c.from==='admin'?'👑 ADMIN':'You'}:</b> ${c.msg}<br><span class="small">${c.time||''}</span></div>`}); document.getElementById('chatBox').innerHTML=h||"<p class='small'>No message yet.</p>";}
-function renderHistory(){if(!user) return; document.getElementById('history').innerHTML="Pendings: "+pendings.filter(x=>x.email===user?.email).length+" | Withdraws: "+withdraws.filter(x=>x.email===user?.email).length;}
-function logout(){localStorage.removeItem('zf_user'); location.reload();}
-function openAdmin(){let e=prompt("Admin Email:"); if(!e) return; e=e.trim().toLowerCase(); if(e===ADMIN){ document.getElementById('app').style.display='block'; document.getElementById('auth').style.display='none'; document.getElementById('mainMine').style.display='none'; document.querySelector('.adBox').style.display='none'; document.querySelector('.tabs').style.display='none'; showPage('admin'); renderAdmin(); alert("Welcome Admin!"); } else { alert("Not Admin. You type: "+e); } }
-function backFromAdmin(){ document.getElementById('mainMine').style.display='block'; document.querySelector('.adBox').style.display='block'; document.querySelector('.tabs').style.display='block'; showPage('tasks'); }
-async function addTask(){let title=document.getElementById('newTitle').value.trim(); let pay=+document.getElementById('newPay').value; let link=document.getElementById('newLink').value.trim(); if(!title||!pay||!link) return alert("Fill all"); let nt={id:'T'+Date.now(),title,pay,link}; try{ await dbFB.collection("tasks").doc(nt.id).set(nt); }catch(e){ alert(e.message); return; } alert("Task added!"); renderAdmin(); document.getElementById('newTitle').value=""; document.getElementById('newPay').value=""; document.getElementById('newLink').value="";}
-async function deleteTask(id){ try{ await dbFB.collection("tasks").doc(id).delete(); }catch(e){} }
-async function adminReply(email){let msg=prompt("Reply to "+email+":"); if(!msg) return; let m={id:'C'+Date.now(),email:email,from:'admin',msg:msg,time:new Date().toLocaleString()}; try{ await dbFB.collection("chats").doc(m.id).set(m); }catch(e){} alert("Reply sent!");}
-function renderAdmin(){let h=""; tasks.forEach(t=>{h+=`<div class="task">${t.title} - ₦${t.pay} <button class="red" onclick="deleteTask('${t.id}')">Delete</button></div>`}); document.getElementById('adminTasks').innerHTML=h||"No task"; let p=""; pendings.forEach((x,i)=>{p+=`<div class="task">${x.email} - ${x.title} - ₦${x.pay}<br><button onclick="approve('${x.id}')">Approve + Pay</button><button class="red" onclick="reject('${x.id}')">Reject</button></div>`}); document.getElementById('adminList').innerHTML=p||"None"; let w=""; withdraws.forEach(x=>{w+=`<div class="task">${x.email} - ${x.cur} ₦${x.amt} - ${x.detail}</div>`}); document.getElementById('adminWithdraws').innerHTML=w||"None"; let c=""; chats.forEach((x,i)=>{c+=`<div class="task"><b>${x.email}</b> [${x.from}]: ${x.msg}<br><button onclick="adminReply('${x.email}')">💬 Reply This User</button></div>`}); document.getElementById('adminComplaints').innerHTML=c||"None";}
-async function approve(pid){let p=pendings.find(x=>x.id===pid); if(!p) return; for(let d in allUsers){if(allUsers[d].email===p.email){allUsers[d].balance+=p.pay; if(!allUsers[d].done.includes(p.taskId)) allUsers[d].done.push(p.taskId); if(user&&user.email===p.email){user.balance=allUsers[d].balance; user.done=allUsers[d].done;}}} try{ await dbFB.collection("pendings").doc(pid).delete(); }catch(e){} save(); updateBal(); alert("Approved!"); renderAdmin(); if(user) renderTasks();}
-async function reject(pid){ try{ await dbFB.collection("pendings").doc(pid).delete(); }catch(e){} renderAdmin();}
-dbFB.collection("tasks").onSnapshot(s=>{ tasks=[]; s.forEach(d=>{ let t=d.data(); t.id=d.id; tasks.push(t); }); if(user) renderTasks(); renderAdmin(); });
-dbFB.collection("pendings").onSnapshot(s=>{ pendings=[]; s.forEach(d=>pendings.push(d.data())); if(user){ renderTasks(); renderHistory(); } renderAdmin(); });
-dbFB.collection("withdraws").onSnapshot(s=>{ withdraws=[]; s.forEach(d=>withdraws.push(d.data())); if(user) renderHistory(); renderAdmin(); });
-dbFB.collection("chats").onSnapshot(s=>{ chats=[]; s.forEach(d=>chats.push(d.data())); if(user) renderChat(); renderAdmin(); });
-if(user){ user.balance=allUsers[device]?.balance||0; user.done=allUsers[device]?.done||[]; user.myCode=allUsers[device]?.myCode; if(mining){ let now=Date.now(); let goneSecs=Math.floor((now-lastMineTime)/1000); if(goneSecs>0 && goneSecs<86400){ let offlineEarn=goneSecs*MINE_RATE; user.balance+=offlineEarn; allUsers[device].balance=user.balance; save(); setTimeout(()=>alert("Welcome back! You earn ₦"+offlineEarn.toFixed(2)+" while you comot."),800); } } showApp(); if(mining){ document.getElementById('circle').classList.add('mining'); document.getElementById('mineStatus').innerText="GOLD MINING..."; document.getElementById('mineBtn').innerText="⏸ STOP MINING"; startMiningInterval(); } }
+const cfg={apiKey:"AIzaSyC5ghQTKpMkgQTyhadHom6gKVu3o7_gXgo",authDomain:"zeefrosh.firebaseapp.com",projectId:"zeefrosh",storageBucket:"zeefrosh.firebasestorage.app",messagingSenderId:"105306614594",appId:"1:105306614594:web:81f1ad9aefba96606fb6db"};
+firebase.initializeApp(cfg);
+const auth=firebase.auth(),db=firebase.firestore(),FV=firebase.firestore.FieldValue,$=id=>document.getElementById(id);
+const RATE=1000,MR=0.0017,MINW=500,DAY=86400000,EST={serverTimestamps:'estimate'};
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const tms=t=>t&&t.toMillis?t.toMillis():0;
+let U=null,me=null,tasks=[],subs={},wds=[],chats=[],ui={},un=[],signing=false;
+const pend=()=>me&&me.mineStart?Math.max(0,Math.min(Date.now()-tms(me.mineStart),DAY))/1000*MR:0;
+
+function err(e){alert({'auth/email-already-in-use':'This email already has an account. Login instead.','auth/invalid-credential':'Wrong email or password','auth/wrong-password':'Wrong email or password','auth/user-not-found':'Wrong email or password','auth/weak-password':'Password must be at least 6 characters','auth/invalid-email':'Email is not valid','auth/too-many-requests':'Too many tries. Wait small and try again','auth/network-request-failed':'No network'}[e.code]||e.message)}
+function cred(){let e=$('email').value.trim().toLowerCase(),p=$('pass').value;if(!e||!p){alert('Put email & password');return null}return [e,p]}
+async function login(){let c=cred();if(!c)return;try{await auth.signInWithEmailAndPassword(c[0],c[1])}catch(e){err(e)}}
+async function register(){let c=cred();if(!c)return;signing=true;let u;try{u=(await auth.createUserWithEmailAndPassword(c[0],c[1])).user;await db.collection('users').doc(u.uid).set({email:c[0],balance:0,mineStart:null,createdAt:FV.serverTimestamp()})}catch(e){if(u)await u.delete().catch(()=>{});signing=false;return err(e)}signing=false;start(auth.currentUser)}
+async function reset(){let e=$('email').value.trim();if(!e)return alert('Put your email first');try{await auth.sendPasswordResetEmail(e);alert('Reset link sent. Check your email.')}catch(x){err(x)}}
+auth.onAuthStateChanged(u=>{if(signing)return;u?start(u):stop()});
+
+function start(u){if(U&&U.uid===u.uid)return;U=u;const c=n=>db.collection(n),f=()=>{};
+ un.push(c('users').doc(u.uid).onSnapshot(s=>{if(!s.exists)return;const first=!me;me=s.data(EST);if(first){$('auth').style.display='none';$('app').style.display='block';$('pEmail').innerText=me.email;back()}mineUI();bal()},f));
+ un.push(c('tasks').onSnapshot(s=>{tasks=s.docs.map(d=>({...d.data(),id:d.id}));rTasks()},f));
+ un.push(c('submissions').where('uid','==',u.uid).onSnapshot(s=>{subs={};s.forEach(d=>subs[d.data().taskId]=d.data());rTasks()},f));
+ un.push(c('withdrawals').where('uid','==',u.uid).onSnapshot(s=>{wds=s.docs.map(d=>d.data(EST));rWd()},f));
+ un.push(c('chats').where('uid','==',u.uid).onSnapshot(s=>{chats=s.docs.map(d=>d.data(EST));rChat()},f));}
+function stop(){un.forEach(f=>f());un=[];U=null;me=null;$('app').style.display='none';$('auth').style.display='block'}
+
+function bal(){const b=me.balance+pend(),u=(b/RATE).toFixed(4);$('bal').innerText=b.toFixed(2);$('balNaira').innerText=Math.floor(b);$('bal3').innerText=me.balance.toFixed(2);$('balUSD').innerText=u;$('balUSD2').innerText=u;$('hash').innerText=me.mineStart?450:0}
+function mineUI(){const on=!!me.mineStart;$('circle').classList.toggle('mining',on);$('mineStatus').innerText=on?'GOLD MINING...':'STOPPED';$('mineBtn').innerText=on?'⏸ STOP MINING':'▶ START GOLD MINING'}
+async function collect(keep){if(!me||!me.mineStart)return 0;for(const sf of [3000,63000,183000]){const ms=Math.min(Date.now()-tms(me.mineStart),DAY)-sf,c=ms>0?Math.floor(ms/1000*MR*1e4)/1e4:0;try{await db.collection('users').doc(U.uid).update({balance:FV.increment(c),mineStart:keep?FV.serverTimestamp():null});return c}catch(e){if(e.code!=='permission-denied')throw e}}throw new Error('Could not save mining. Try again.')}
+async function toggleMine(){if(!me)return;try{if(me.mineStart)await collect(false);else await db.collection('users').doc(U.uid).update({mineStart:FV.serverTimestamp()})}catch(e){err(e)}}
+async function back(){if(me.mineStart&&Date.now()-tms(me.mineStart)>60000){try{const c=await collect(true);if(c>0)alert('Welcome back! You earn ₦'+c.toFixed(2)+' while you comot.')}catch(e){}}}
+setInterval(()=>{if(me)bal()},1000);setInterval(()=>{if(me&&me.mineStart)collect(true).catch(()=>{})},300000);
+
+function showPage(p){document.querySelectorAll('.page').forEach(x=>x.classList.remove('on'));$('page-'+p).classList.add('on');document.querySelectorAll('.tabs button').forEach(b=>b.classList.remove('on'));$('tab-'+p).classList.add('on')}
+
+function rTasks(){let h=tasks.length?'':"<p class='small'>No task yet. Admin go add.</p>";tasks.forEach(t=>{const id=esc(t.id),s=subs[t.id],u=ui[t.id]||{};let b='';
+ if(s&&s.status==='approved')b='<b style="color:#FFD700">✅ DONE</b>';
+ else if(s&&s.status==='pending')b='<b>⏳ Waiting Admin</b>';
+ else{if(s&&s.status==='rejected')b='<p class="small" style="color:#ef4444">❌ Proof rejected. Do the task again and send a clear screenshot.</p>';
+  if(!u.started)b+=`<button onclick="startTask('${id}')">Start Task</button>`;
+  else if(u.sec>0)b+=`<div class="small">Wait ${u.sec} secs...</div>`;
+  else b+=`<div class="small">✅ Time done! Upload proof</div><input type="file" accept="image/*" onchange="pick('${id}',this)">${u.file?`<div class="small">Selected: ${esc(u.file.name)}</div>`:''}<button onclick="submitProof('${id}')">Submit Proof</button>`}
+ h+=`<div class="task"><b>${esc(t.title)}</b><br>Pay: ₦${Number(t.pay)||0}<br>${b}</div>`});$('tasks').innerHTML=h}
+function startTask(id){const t=tasks.find(x=>x.id===id);if(!t||!/^https?:\/\//i.test(t.link))return alert('Task link is not valid');window.open(t.link,'_blank','noopener');ui[id]={started:true,sec:20};rTasks();const iv=setInterval(()=>{ui[id].sec--;rTasks();if(ui[id].sec<=0)clearInterval(iv)},1000)}
+function pick(id,i){ui[id].file=i.files[0];rTasks()}
+function shrink(f){return new Promise((ok,no)=>{const i=new Image();i.onload=()=>{const k=Math.min(1,900/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=i.width*k;c.height=i.height*k;c.getContext('2d').drawImage(i,0,0,c.width,c.height);let q=.7,o=c.toDataURL('image/jpeg',q);while(o.length>450000&&q>.3){q-=.1;o=c.toDataURL('image/jpeg',q)}ok(o)};i.onerror=()=>no(new Error('Cannot read that image'));i.src=URL.createObjectURL(f)})}
+async function submitProof(id){const f=ui[id]&&ui[id].file;if(!f)return alert('Upload screenshot');const t=tasks.find(x=>x.id===id);try{const proof=await shrink(f),r=db.collection('submissions').doc(U.uid+'_'+id);if(subs[id]&&subs[id].status==='rejected')await r.update({proof,status:'pending',createdAt:FV.serverTimestamp()});else await r.set({uid:U.uid,email:me.email,taskId:id,title:t.title,pay:t.pay,proof,status:'pending',createdAt:FV.serverTimestamp()});delete ui[id];alert('Proof sent!')}catch(e){err(e)}}
+
+function toggleW(){const c=$('wCur').value;$('wNaira').style.display=c==='NGN'?'block':'none';$('wCrypto').style.display=c==='NGN'?'none':'block'}
+async function withdraw(){const cur=$('wCur').value;let a=+$('wAmt').value,d;if(!(a>0))return alert('Put amount');
+ if(cur==='NGN'){d={bank:$('wBank').value,acc:$('wAcc').value.trim(),name:$('wName').value.trim()};if(!/^\d{10}$/.test(d.acc)||!d.name)return alert('Put correct 10-digit account number and name')}
+ else{d={wallet:$('wWallet').value.trim(),network:$('wNetwork').value.trim()};if(!d.wallet||!d.network)return alert('Put wallet address and network');a*=RATE}
+ a=Math.round(a*100)/100;if(a<MINW)return alert('Minimum withdraw na ₦'+MINW);
+ try{await collect(true);if(a>me.balance)return alert('Balance no reach');const id='W'+Date.now()+U.uid.slice(0,5),b=db.batch();
+  b.set(db.collection('withdrawals').doc(id),{uid:U.uid,email:me.email,amt:a,cur,detail:d,status:'pending',createdAt:FV.serverTimestamp()});
+  b.update(db.collection('users').doc(U.uid),{balance:FV.increment(-a),lastWid:id});await b.commit();$('wAmt').value='';alert('Withdraw request sent!')}catch(e){err(e)}}
+function rWd(){const w=[...wds].sort((a,b)=>tms(b.createdAt)-tms(a.createdAt));$('history').innerHTML=w.map(x=>`<div class="task small">₦${Number(x.amt).toFixed(2)} (${esc(x.cur)}) - ${esc(x.status)}</div>`).join('')||"<p class='small'>No withdrawals yet.</p>"}
+
+async function complain(){const m=$('complaint').value.trim();if(!m)return alert('Write message');try{await db.collection('chats').add({uid:U.uid,email:me.email,from:'user',msg:m.slice(0,500),createdAt:FV.serverTimestamp()});$('complaint').value=''}catch(e){err(e)}}
+function rChat(){const c=[...chats].sort((a,b)=>tms(a.createdAt)-tms(b.createdAt));$('chatBox').innerHTML=c.map(x=>`<div class="chatMsg ${x.from==='admin'?'chatAdmin':''}"><b>${x.from==='admin'?'👑 ADMIN':'You'}:</b> ${esc(x.msg)}</div>`).join('')||"<p class='small'>No message yet.</p>"}
 </script>
 </body>
 </html>
-                                                                                                                                                                                                                      </html>
