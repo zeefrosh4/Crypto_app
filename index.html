@@ -98,7 +98,7 @@ nav button.on{color:var(--mint)}
 </div>
 
 <script>
-const WORKER='https://zeefrosh-telegram-verifier.habeebadekunlesamson.workers.dev',CHANNEL='https://t.me/zeefrosh_official';
+const WORKER='https://zeefrosh-activation-preview.habeebadekunlesamson.workers.dev',CHANNEL='https://t.me/zeefrosh_official';
 const cfg={apiKey:"AIzaSyC5ghQTKpMkgQTyhadHom6gKVu3o7_gXgo",authDomain:"zeefrosh.firebaseapp.com",projectId:"zeefrosh",storageBucket:"zeefrosh.firebasestorage.app",messagingSenderId:"105306614594",appId:"1:105306614594:web:81f1ad9aefba96606fb6db"};
 firebase.initializeApp(cfg);
 const auth=firebase.auth(),db=firebase.firestore(),FV=firebase.firestore.FieldValue,$=id=>document.getElementById(id);
@@ -139,7 +139,7 @@ function joinCh(){window.open(CHANNEL,'_blank','noopener')}
 function tgMsg(t){$('tgMsg').innerText=t}
 async function tgCall(path){const t=await U.getIdToken(),r=await fetch(WORKER+path,{method:'POST',headers:{'Authorization':'Bearer '+t,'Content-Type':'application/json'},body:'{}'}),d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||'Request failed. Try again.');return d}
 async function linkTg(){tgMsg('Please wait...');try{const d=await tgCall('/api/telegram/challenge');if(!/^https:\/\/t\.me\//.test(d.telegramLink||''))throw new Error('Could not get the Telegram link');$('tgMsg').innerHTML='Tap here: <a href="'+esc(d.telegramLink)+'" target="_blank" rel="noopener" style="color:#FFD700;font-weight:700">Open Telegram bot</a> and press START. The link works for 10 minutes.'}catch(e){tgMsg(e.message)}}
-async function verifyTg(){tgMsg('Checking...');try{const d=await tgCall('/api/telegram/verify');if(d.isMember)tgMsg('✅ You joined the channel! Your account will turn Active within about a minute. This page updates by itself.');else tgMsg(d.message||'You have not joined the channel yet. Join it, then tap Verify again.')}catch(e){tgMsg(e.message)}}
+async function verifyTg(){tgMsg('Checking...');try{const d=await tgCall('/api/telegram/verify');if(d.isMember)tgMsg('✅ Telegram membership verified. Your ZFH account is now active.');else tgMsg(d.message||'You have not joined the channel yet. Join it, then tap Verify again.')}catch(e){tgMsg(e.message)}}
 
 async function collect(keep){if(!me||!me.mineStart)return 0;for(const sf of [3000,63000,183000]){const ms=Math.min(Date.now()-tms(me.mineStart),DAY)-sf,c=ms>0?Math.floor(ms/1000*CF.mineRate*100)/100:0;try{await db.collection('users').doc(U.uid).update({zfh:FV.increment(c),mineStart:keep?FV.serverTimestamp():null});return c}catch(e){if(e.code!=='permission-denied')throw e}}throw new Error('Could not save mining. Try again.')}
 async function toggleMine(){if(!me)return;if(!me.active)return alert('Activate your account first (link Telegram, join the channel and verify).');if(!CF.ok)return alert('Mining is not open yet. Try again later.');try{if(me.mineStart)await collect(false);else await db.collection('users').doc(U.uid).update({mineStart:FV.serverTimestamp()})}catch(e){err(e)}}
