@@ -3,81 +3,119 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ZEEFROSH - Gold Mining</title>
+<title>ZEEFROSH - ZFH Gold Mining</title>
 <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
 <style>
-*{box-sizing:border-box} body{margin:0;font-family:Arial;background:#0a0a00;color:#fff;padding-bottom:20px}
-.top{display:flex;justify-content:space-between;align-items:center;padding:14px;background:#000} .logo{font-weight:900;font-size:26px;color:#FFD700}
-.card{background:linear-gradient(145deg,#1a1500,#0a0a00);border:1px solid #FFD70055;padding:16px;border-radius:20px;margin:12px}
-.mineCircle{width:190px;height:190px;border-radius:50%;margin:14px auto;background:radial-gradient(circle,#FFD70044,#000);border:4px solid #FFD700;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;box-shadow:0 0 30px #FFD70066}
-.mineCircle.mining{animation:pulse 1s infinite} @keyframes pulse{0%{box-shadow:0 0 10px #FFD700}50%{box-shadow:0 0 50px #FFD700}100%{box-shadow:0 0 10px #FFD700}}
-button{width:100%;padding:14px;border:0;border-radius:14px;background:#FFD700;color:#000;font-weight:900;margin-top:8px} button.dark{background:#222200;color:#FFD700;border:1px solid #FFD700} button.red{background:#ef4444;color:#fff}
-input,select,textarea{width:100%;padding:12px;border-radius:12px;border:1px solid #444400;background:#111100;color:#fff;margin-top:8px}
-.task{background:#111100;border:1px solid #FFD70044;padding:12px;border-radius:14px;margin-top:10px}
-.chatMsg{background:#222200;padding:10px;border-radius:12px;margin-top:8px} .chatAdmin{background:#FFD700;color:#000}
-.tabs{display:flex;gap:8px;margin:12px} .tabs button{background:#222200;color:#aaa} .tabs button.on{background:#FFD700;color:#000}
+*{box-sizing:border-box} body{margin:0;font-family:Arial,sans-serif;background:radial-gradient(circle at 50% -10%,#2a2100,#07070a 55%);color:#fff;padding-bottom:90px;min-height:100vh}
+.top{display:flex;justify-content:space-between;align-items:center;padding:14px;background:#000c;backdrop-filter:blur(8px);position:sticky;top:0;z-index:5;border-bottom:1px solid #FFD70033}
+.logo{font-weight:900;font-size:22px;color:#FFD700;letter-spacing:1px} .logo small{font-size:11px;background:#FFD700;color:#000;padding:2px 6px;border-radius:8px;margin-left:6px}
+.chips{display:flex;gap:6px} .chip{background:#1a1500;border:1px solid #FFD70066;padding:6px 10px;border-radius:20px;font-size:13px}
+.card{background:linear-gradient(160deg,#1c1600cc,#0b0b10cc);border:1px solid #FFD70033;padding:16px;border-radius:22px;margin:12px;box-shadow:0 8px 30px #0008}
+.warn{border-color:#ef4444;background:linear-gradient(160deg,#2a0d0d,#0b0b10)}
+.coin{width:170px;height:170px;border-radius:50%;margin:10px auto;background:radial-gradient(circle at 35% 30%,#fff3a0,#FFD700 45%,#a87900);color:#4a3600;display:flex;flex-direction:column;justify-content:center;align-items:center;font-weight:900;font-size:34px;box-shadow:0 0 35px #FFD70066}
+.coin small{font-size:12px;letter-spacing:2px} .coin.mining{animation:pulse 1.2s infinite} @keyframes pulse{0%,100%{box-shadow:0 0 20px #FFD70055;transform:scale(1)}50%{box-shadow:0 0 60px #FFD700;transform:scale(1.05)}}
+button{width:100%;padding:14px;border:0;border-radius:14px;background:linear-gradient(90deg,#FFD700,#ffb300);color:#000;font-weight:900;margin-top:8px;font-size:15px}
+button.dark{background:#1b1b22;color:#FFD700;border:1px solid #FFD70066} button.red{background:#ef4444;color:#fff} button:disabled{opacity:.5}
+input,select,textarea{width:100%;padding:12px;border-radius:12px;border:1px solid #3a3a44;background:#101016;color:#fff;margin-top:8px;font-size:14px}
+.task{background:#101016;border:1px solid #FFD70033;padding:12px;border-radius:14px;margin-top:10px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px} .stat{background:#101016;border-radius:14px;padding:10px;text-align:center;border:1px solid #ffffff14} .stat b{display:block;color:#FFD700;font-size:16px}
+.chatMsg{background:#1b1b22;padding:10px;border-radius:12px;margin-top:8px} .chatAdmin{background:#FFD700;color:#000}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:#000e;backdrop-filter:blur(8px);border-top:1px solid #FFD70033;z-index:6}
+nav button{background:none;color:#888;border-radius:0;margin:0;padding:10px 2px;font-size:11px;font-weight:700} nav button.on{color:#FFD700}
 .page{display:none} .page.on{display:block}
-.adBox{background:#fff;border-radius:14px;padding:8px;margin:12px;text-align:center;color:#000}
+.adBox{background:#fff;border-radius:16px;padding:8px;margin:12px;text-align:center;color:#000}
 .small{font-size:12px;color:#aaa} .goldText{color:#FFD700}
 </style>
 <script data-cfasync="false" src="https://bauval.org/14/5acf5ef5add7726e3d6b769a4dc7e1c8"></script>
 </head>
 <body>
-<div class="top"><div class="logo">ZEEFROSH 🥇</div><div style="background:#FFD700;color:#000;padding:6px 12px;border-radius:20px;font-weight:900">₦<span id="balNaira">0</span></div></div>
+<div class="top"><div class="logo">ZEEFROSH<small>ZFH</small></div><div class="chips"><div class="chip">🪙 <b id="zT">0</b></div><div class="chip">₦ <b id="nT">0.00</b></div></div></div>
 
-<div id="auth" class="card"><h2 class="goldText">Login / Register</h2><input id="email" type="email" placeholder="Email"><input id="pass" type="password" placeholder="Password (min 6)"><button onclick="login()">Login</button><button class="dark" onclick="register()">Create Account</button><p class="small"><a href="#" onclick="reset();return false" style="color:#FFD700">Forgot password?</a></p></div>
+<div id="auth" class="card"><h2 class="goldText">Welcome to ZEEFROSH</h2><p class="small">Mine ZFH, do tasks, invite friends and convert to naira.</p><input id="email" type="email" placeholder="Email"><input id="pass" type="password" placeholder="Password (min 6)"><button onclick="login()">Login</button><button class="dark" onclick="register()">Create Account</button><p class="small"><a href="#" onclick="reset();return false" style="color:#FFD700">Forgot password?</a></p></div>
 
 <div id="app" style="display:none">
-<div class="card" style="text-align:center"><p class="small">TOTAL GOLD BALANCE</p><h1 style="margin:0;font-size:36px;color:#FFD700">₦<span id="bal">0</span></h1><p class="small">≈ $<span id="balUSD">0.00</span> • Hash: <span id="hash">0</span> H/s • Rate: $1 = ₦1000</p><div id="circle" class="mineCircle"><div style="font-size:44px">🥇</div><b id="mineStatus" class="goldText">STOPPED</b><span class="small">+₦0.0017 / sec • ~₦147 / 24hrs</span></div><button id="mineBtn" onclick="toggleMine()">▶ START GOLD MINING</button><div style="display:flex;gap:8px"><button class="dark" onclick="showPage('tasks')">📋 TASKS</button><button onclick="showPage('wallet')">💰 WITHDRAW</button></div></div>
+<div id="warn" class="card warn" style="display:none"><b>⚠️ ACCOUNT NOT ACTIVE</b><p class="small">Step 1: link your Telegram. Step 2: join our channel. Step 3: tap Verify. Your account turns Active after the bot confirms you joined.</p><button class="dark" onclick="linkTg()">1. Link Telegram</button><button class="dark" onclick="joinCh()">2. Join Telegram Channel</button><button onclick="verifyTg()">3. I joined - Verify</button><p class="small" id="tgMsg"></p></div>
 
+<div id="page-home" class="page on">
+<div class="card" style="text-align:center"><p class="small">YOUR ZFH BALANCE <span id="stTxt"></span></p><div id="coin" class="coin"><span id="zBig">0.00</span><small>ZFH</small></div><p class="small">≈ ₦<span id="zVal">0.00</span> at today's rate</p><button id="mineBtn" onclick="toggleMine()">▶ START MINING</button>
+<div class="grid"><div class="stat">Mining speed<b id="rTxt">0 ZFH/sec</b></div><div class="stat">Rate<b id="cTxt">-</b></div></div>
+<div class="grid"><button class="dark" onclick="showPage('tasks')">📋 Tasks</button><button class="dark" onclick="showPage('wallet')">💱 Convert</button></div></div>
 <div class="adBox"><b style="font-size:11px">ADVERTISEMENT</b><br><script>atOptions={'key':'d09ed80446f4c280d5c08f3278e510cd','format':'iframe','height':250,'width':300,'params':{}};</script><script src="https://bauval.org/22/d09ed80446f4c280d5c08f3278e510cd"></script></div>
+</div>
 
-<div class="tabs"><button id="tab-tasks" class="on" onclick="showPage('tasks')">Tasks</button><button id="tab-wallet" onclick="showPage('wallet')">Wallet</button><button id="tab-support" onclick="showPage('support')">Support</button><button id="tab-profile" onclick="showPage('profile')">Profile</button></div>
+<div id="page-tasks" class="page"><div class="card"><h3 class="goldText">📋 Tasks (paid in ₦)</h3><div id="tasks"></div></div></div>
 
-<div id="page-tasks" class="page on"><div class="card"><h3 class="goldText">📋 Tasks</h3><div id="tasks"></div></div></div>
+<div id="page-wallet" class="page">
+<div class="card"><h3 class="goldText">💱 Conversion Center</h3><div class="grid"><div class="stat">ZFH<b id="wZ">0</b></div><div class="stat">Naira<b id="wN">0.00</b></div></div><p class="small" id="cInfo"></p><input id="cAmt" type="number" placeholder="ZFH to convert" oninput="cPrev()"><p class="small">You get: ₦<b id="cOut">0.00</b></p><button onclick="convert()">Convert to Naira</button></div>
+<div class="card"><h3 class="goldText">💰 Withdraw Naira</h3><p class="small">Minimum ₦500</p><select id="wCur" onchange="toggleW()"><option value="NGN">Withdraw in ₦ Naira - Opay / Bank</option><option value="USDT">Withdraw in USDT - Binance / Trust Wallet</option><option value="USD">Withdraw in $ Dollar</option></select><input id="wAmt" type="number" placeholder="Amount"><div id="wNaira"><select id="wBank"><option>Opay</option><option>Palmpay</option><option>Moniepoint</option><option>First Bank</option><option>Access Bank</option><option>GTBank</option></select><input id="wAcc" placeholder="Account Number"><input id="wName" placeholder="Account Name"></div><div id="wCrypto" style="display:none"><input id="wWallet" placeholder="Wallet Address"><input id="wNetwork" placeholder="Network e.g TRC20"></div><button onclick="withdraw()">Request Withdraw</button><div id="history" style="margin-top:10px"></div></div></div>
 
-<div id="page-wallet" class="page"><div class="card"><h3 class="goldText">💰 Withdraw / Convert</h3><p>Balance: ₦<span id="bal3">0</span> | $<span id="balUSD2">0</span></p><p class="small">Minimum Withdraw: ₦500</p><select id="wCur" onchange="toggleW()"><option value="NGN">Withdraw in ₦ Naira - Opay / Bank</option><option value="USDT">Withdraw in USDT - Binance / Trust Wallet</option><option value="USD">Withdraw in $ Dollar</option></select><input id="wAmt" type="number" placeholder="Amount"><div id="wNaira"><select id="wBank"><option>Opay</option><option>Palmpay</option><option>Moniepoint</option><option>First Bank</option><option>Access Bank</option><option>GTBank</option></select><input id="wAcc" placeholder="Account Number"><input id="wName" placeholder="Account Name"></div><div id="wCrypto" style="display:none"><input id="wWallet" placeholder="Wallet Address"><input id="wNetwork" placeholder="Network e.g TRC20"></div><button onclick="withdraw()">Request Withdraw</button><div id="history" style="margin-top:10px"></div></div></div>
+<div id="page-team" class="page"><div class="card"><h3 class="goldText">👥 Refer & Earn</h3><p class="small">Share your link. You earn <b id="rb">50</b> naira when your friend completes their first approved task.</p><input id="refLink" readonly><button onclick="copyRef()">Copy My Link</button><div class="grid"><div class="stat">Invited<b id="rN">0</b></div><div class="stat">Earned ₦<b id="rE">0</b></div></div></div></div>
 
-<div id="page-support" class="page"><div class="card"><h3 class="goldText">💬 Support Chat</h3><p class="small">Send message, Admin go reply you here.</p><div id="chatBox"></div><textarea id="complaint" maxlength="500" placeholder="Write your message..."></textarea><button onclick="complain()">Send Message</button></div></div>
+<div id="page-support" class="page"><div class="card"><h3 class="goldText">💬 Support Chat</h3><div id="chatBox"></div><textarea id="complaint" maxlength="500" placeholder="Write your message..."></textarea><button onclick="complain()">Send Message</button></div></div>
 
-<div id="page-profile" class="page"><div class="card"><h3 class="goldText">👤 Profile</h3><p id="pEmail"></p><button class="red" onclick="auth.signOut()">Logout</button></div></div>
+<div id="page-me" class="page"><div class="card"><h3 class="goldText">👤 Profile</h3><p id="pEmail"></p><p class="small">ZFH is a reward token for activity on this site. Rates can change.</p><button class="red" onclick="auth.signOut()">Logout</button></div></div>
+
+<nav><button id="tab-home" class="on" onclick="showPage('home')">⛏️<br>Mine</button><button id="tab-tasks" onclick="showPage('tasks')">📋<br>Tasks</button><button id="tab-wallet" onclick="showPage('wallet')">💱<br>Wallet</button><button id="tab-team" onclick="showPage('team')">👥<br>Team</button><button id="tab-support" onclick="showPage('support')">💬<br>Support</button><button id="tab-me" onclick="showPage('me')">👤<br>Me</button></nav>
 </div>
 
 <script>
+const WORKER='https://zeefrosh-telegram-verifier.habeebadekunlesamson.workers.dev',CHANNEL='https://t.me/zeefrosh_official';
 const cfg={apiKey:"AIzaSyC5ghQTKpMkgQTyhadHom6gKVu3o7_gXgo",authDomain:"zeefrosh.firebaseapp.com",projectId:"zeefrosh",storageBucket:"zeefrosh.firebasestorage.app",messagingSenderId:"105306614594",appId:"1:105306614594:web:81f1ad9aefba96606fb6db"};
 firebase.initializeApp(cfg);
 const auth=firebase.auth(),db=firebase.firestore(),FV=firebase.firestore.FieldValue,$=id=>document.getElementById(id);
-const RATE=1000,MR=0.0017,MINW=500,DAY=86400000,EST={serverTimestamps:'estimate'};
+const RATE=1000,MINW=500,DAY=86400000,EST={serverTimestamps:'estimate'};
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const tms=t=>t&&t.toMillis?t.toMillis():0;
-let U=null,me=null,tasks=[],subs={},wds=[],chats=[],ui={},un=[],signing=false;
-const pend=()=>me&&me.mineStart?Math.max(0,Math.min(Date.now()-tms(me.mineStart),DAY))/1000*MR:0;
+const tms=t=>t&&t.toMillis?t.toMillis():0,fmt=n=>Number(n||0).toLocaleString(undefined,{maximumFractionDigits:2});
+let U=null,me=null,CF={mineRate:0,ngnPer1000:1,minConvert:5000,dailyCap:5000,refBonus:50,ok:false},tasks=[],subs={},wds=[],chats=[],refs=[],ui={},un=[],signing=false;
+const pend=()=>me&&me.mineStart?Math.max(0,Math.min(Date.now()-tms(me.mineStart),DAY))/1000*CF.mineRate:0;
+if(/^[A-Za-z0-9]{20,40}$/.test(new URLSearchParams(location.search).get('ref')||''))localStorage.setItem('zf_ref',new URLSearchParams(location.search).get('ref'));
 
-function err(e){alert({'auth/email-already-in-use':'This email already has an account. Login instead.','auth/invalid-credential':'Wrong email or password','auth/wrong-password':'Wrong email or password','auth/user-not-found':'Wrong email or password','auth/weak-password':'Password must be at least 6 characters','auth/invalid-email':'Email is not valid','auth/too-many-requests':'Too many tries. Wait small and try again','auth/network-request-failed':'No network'}[e.code]||e.message)}
+function err(e){alert({'auth/email-already-in-use':'This email already has an account. Login instead.','auth/invalid-credential':'Wrong email or password','auth/wrong-password':'Wrong email or password','auth/user-not-found':'Wrong email or password','auth/weak-password':'Password must be at least 6 characters','auth/invalid-email':'Email is not valid','auth/too-many-requests':'Too many tries. Wait small and try again','auth/network-request-failed':'No network','permission-denied':'Not allowed. Is your account active? Or try again in a minute.'}[e.code]||e.message)}
 function cred(){let e=$('email').value.trim().toLowerCase(),p=$('pass').value;if(!e||!p){alert('Put email & password');return null}return [e,p]}
 async function login(){let c=cred();if(!c)return;try{await auth.signInWithEmailAndPassword(c[0],c[1])}catch(e){err(e)}}
-async function register(){let c=cred();if(!c)return;signing=true;let u;try{u=(await auth.createUserWithEmailAndPassword(c[0],c[1])).user;await db.collection('users').doc(u.uid).set({email:c[0],balance:0,mineStart:null,createdAt:FV.serverTimestamp()})}catch(e){if(u)await u.delete().catch(()=>{});signing=false;return err(e)}signing=false;start(auth.currentUser)}
+async function register(){let c=cred();if(!c)return;signing=true;let u;try{u=(await auth.createUserWithEmailAndPassword(c[0],c[1])).user;const b=db.batch(),r=localStorage.getItem('zf_ref');
+ b.set(db.collection('users').doc(u.uid),{email:c[0],zfh:0,naira:0,mineStart:null,createdAt:FV.serverTimestamp()});
+ if(r&&r!==u.uid)b.set(db.collection('referrals').doc(u.uid),{referrerUid:r,label:c[0].slice(0,3)+'***',paid:false,createdAt:FV.serverTimestamp()});
+ try{await b.commit()}catch(x){if(!r)throw x;const b2=db.batch();b2.set(db.collection('users').doc(u.uid),{email:c[0],zfh:0,naira:0,mineStart:null,createdAt:FV.serverTimestamp()});await b2.commit()}
+ }catch(e){if(u)await u.delete().catch(()=>{});signing=false;return err(e)}signing=false;start(auth.currentUser)}
 async function reset(){let e=$('email').value.trim();if(!e)return alert('Put your email first');try{await auth.sendPasswordResetEmail(e);alert('Reset link sent. Check your email.')}catch(x){err(x)}}
 auth.onAuthStateChanged(u=>{if(signing)return;u?start(u):stop()});
 
 function start(u){if(U&&U.uid===u.uid)return;U=u;const c=n=>db.collection(n),f=()=>{};
- un.push(c('users').doc(u.uid).onSnapshot(s=>{if(!s.exists)return;const first=!me;me=s.data(EST);if(first){$('auth').style.display='none';$('app').style.display='block';$('pEmail').innerText=me.email;back()}mineUI();bal()},f));
+ un.push(c('config').doc('economy').onSnapshot(s=>{if(s.exists)CF={...CF,...s.data(),ok:true};if(me){mineUI();bal()}},f));
+ un.push(c('users').doc(u.uid).onSnapshot(s=>{if(!s.exists){if(!s.metadata.fromCache&&!signing)c('users').doc(u.uid).set({email:u.email.toLowerCase(),zfh:0,naira:0,mineStart:null,createdAt:FV.serverTimestamp()}).catch(f);return}
+  const first=!me;me=s.data(EST);if(first){$('auth').style.display='none';$('app').style.display='block';$('pEmail').innerText=me.email;$('refLink').value=location.origin+location.pathname+'?ref='+u.uid;back()}mineUI();bal();rTasks()},f));
  un.push(c('tasks').onSnapshot(s=>{tasks=s.docs.map(d=>({...d.data(),id:d.id}));rTasks()},f));
  un.push(c('submissions').where('uid','==',u.uid).onSnapshot(s=>{subs={};s.forEach(d=>subs[d.data().taskId]=d.data());rTasks()},f));
  un.push(c('withdrawals').where('uid','==',u.uid).onSnapshot(s=>{wds=s.docs.map(d=>d.data(EST));rWd()},f));
- un.push(c('chats').where('uid','==',u.uid).onSnapshot(s=>{chats=s.docs.map(d=>d.data(EST));rChat()},f));}
+ un.push(c('chats').where('uid','==',u.uid).onSnapshot(s=>{chats=s.docs.map(d=>d.data(EST));rChat()},f));
+ un.push(c('referrals').where('referrerUid','==',u.uid).onSnapshot(s=>{refs=s.docs.map(d=>d.data());rTeam()},f));}
 function stop(){un.forEach(f=>f());un=[];U=null;me=null;$('app').style.display='none';$('auth').style.display='block'}
 
-function bal(){const b=me.balance+pend(),u=(b/RATE).toFixed(4);$('bal').innerText=b.toFixed(2);$('balNaira').innerText=Math.floor(b);$('bal3').innerText=me.balance.toFixed(2);$('balUSD').innerText=u;$('balUSD2').innerText=u;$('hash').innerText=me.mineStart?450:0}
-function mineUI(){const on=!!me.mineStart;$('circle').classList.toggle('mining',on);$('mineStatus').innerText=on?'GOLD MINING...':'STOPPED';$('mineBtn').innerText=on?'⏸ STOP MINING':'▶ START GOLD MINING'}
-async function collect(keep){if(!me||!me.mineStart)return 0;for(const sf of [3000,63000,183000]){const ms=Math.min(Date.now()-tms(me.mineStart),DAY)-sf,c=ms>0?Math.floor(ms/1000*MR*1e4)/1e4:0;try{await db.collection('users').doc(U.uid).update({balance:FV.increment(c),mineStart:keep?FV.serverTimestamp():null});return c}catch(e){if(e.code!=='permission-denied')throw e}}throw new Error('Could not save mining. Try again.')}
-async function toggleMine(){if(!me)return;try{if(me.mineStart)await collect(false);else await db.collection('users').doc(U.uid).update({mineStart:FV.serverTimestamp()})}catch(e){err(e)}}
-async function back(){if(me.mineStart&&Date.now()-tms(me.mineStart)>60000){try{const c=await collect(true);if(c>0)alert('Welcome back! You earn ₦'+c.toFixed(2)+' while you comot.')}catch(e){}}}
+function bal(){const z=me.zfh+pend();$('zT').innerText=fmt(Math.floor(z));$('zBig').innerText=z.toFixed(2);$('nT').innerText=me.naira.toFixed(2);$('zVal').innerText=(z*CF.ngnPer1000/1000).toFixed(2);$('wZ').innerText=fmt(me.zfh);$('wN').innerText=me.naira.toFixed(2);cInfo()}
+function mineUI(){const on=!!me.mineStart;$('coin').classList.toggle('mining',on);$('mineBtn').innerText=on?'⏸ STOP MINING':'▶ START MINING';$('warn').style.display=me.active?'none':'block';$('stTxt').innerHTML=me.active?'• <b style="color:#4ade80">ACTIVE</b>':'• <b style="color:#ef4444">NOT ACTIVE</b>';$('rTxt').innerText=CF.mineRate+' ZFH/sec';$('cTxt').innerText='1,000 ZFH = ₦'+CF.ngnPer1000;$('rb').innerText=CF.refBonus}
+
+// ---- Telegram activation (uses the zeefrosh-telegram-verifier Worker) ----
+function joinCh(){window.open(CHANNEL,'_blank','noopener')}
+function tgMsg(t){$('tgMsg').innerText=t}
+async function tgCall(path){const t=await U.getIdToken(),r=await fetch(WORKER+path,{method:'POST',headers:{'Authorization':'Bearer '+t,'Content-Type':'application/json'},body:'{}'}),d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||'Request failed. Try again.');return d}
+async function linkTg(){tgMsg('Please wait...');try{const d=await tgCall('/api/telegram/challenge');if(!/^https:\/\/t\.me\//.test(d.telegramLink||''))throw new Error('Could not get the Telegram link');$('tgMsg').innerHTML='Tap here: <a href="'+esc(d.telegramLink)+'" target="_blank" rel="noopener" style="color:#FFD700;font-weight:700">Open Telegram bot</a> and press START. The link works for 10 minutes.'}catch(e){tgMsg(e.message)}}
+async function verifyTg(){tgMsg('Checking...');try{const d=await tgCall('/api/telegram/verify');if(d.isMember)tgMsg('✅ You joined the channel! Your account will turn Active within about a minute. This page updates by itself.');else tgMsg(d.message||'You have not joined the channel yet. Join it, then tap Verify again.')}catch(e){tgMsg(e.message)}}
+
+async function collect(keep){if(!me||!me.mineStart)return 0;for(const sf of [3000,63000,183000]){const ms=Math.min(Date.now()-tms(me.mineStart),DAY)-sf,c=ms>0?Math.floor(ms/1000*CF.mineRate*100)/100:0;try{await db.collection('users').doc(U.uid).update({zfh:FV.increment(c),mineStart:keep?FV.serverTimestamp():null});return c}catch(e){if(e.code!=='permission-denied')throw e}}throw new Error('Could not save mining. Try again.')}
+async function toggleMine(){if(!me)return;if(!me.active)return alert('Activate your account first (link Telegram, join the channel and verify).');if(!CF.ok)return alert('Mining is not open yet. Try again later.');try{if(me.mineStart)await collect(false);else await db.collection('users').doc(U.uid).update({mineStart:FV.serverTimestamp()})}catch(e){err(e)}}
+async function back(){if(me.active&&CF.ok&&me.mineStart&&Date.now()-tms(me.mineStart)>60000){try{const c=await collect(true);if(c>0)alert('Welcome back! You mined '+c.toFixed(2)+' ZFH while you comot.')}catch(e){}}}
 setInterval(()=>{if(me)bal()},1000);setInterval(()=>{if(me&&me.mineStart)collect(true).catch(()=>{})},300000);
 
-function showPage(p){document.querySelectorAll('.page').forEach(x=>x.classList.remove('on'));$('page-'+p).classList.add('on');document.querySelectorAll('.tabs button').forEach(b=>b.classList.remove('on'));$('tab-'+p).classList.add('on')}
+function showPage(p){document.querySelectorAll('.page').forEach(x=>x.classList.remove('on'));$('page-'+p).classList.add('on');document.querySelectorAll('nav button').forEach(b=>b.classList.remove('on'));$('tab-'+p).classList.add('on');scrollTo(0,0)}
+
+function cInfo(){if(!me)return;const day=Math.floor(Date.now()/DAY),used=me.convDay===day?(me.convToday||0):0;$('cInfo').innerText='1,000 ZFH = ₦'+CF.ngnPer1000+' • Minimum '+fmt(CF.minConvert)+' ZFH • Daily limit '+fmt(CF.dailyCap)+' ZFH • Left today '+fmt(Math.max(0,CF.dailyCap-used))}
+function cPrev(){$('cOut').innerText=(Math.floor((+$('cAmt').value||0))*CF.ngnPer1000/1000).toFixed(2)}
+async function convert(){const z=Math.floor(+$('cAmt').value);if(!(z>0))return alert('Put ZFH amount');if(!me.active)return alert('Activate your account first');if(!CF.ok)return alert('Conversion is not open yet');if(z<CF.minConvert)return alert('Minimum is '+fmt(CF.minConvert)+' ZFH');
+ try{await collect(true);const day=Math.floor(Date.now()/DAY),used=me.convDay===day?(me.convToday||0):0;if(z>me.zfh)return alert('Not enough ZFH');if(used+z>CF.dailyCap)return alert('Daily limit reached. You can still convert '+fmt(Math.max(0,CF.dailyCap-used))+' ZFH today.');
+  const n=Math.floor(z*CF.ngnPer1000/1000*100)/100;await db.collection('users').doc(U.uid).update({zfh:FV.increment(-z),naira:FV.increment(n),convDay:day,convToday:used+z});$('cAmt').value='';cPrev();alert('Converted! You got ₦'+n.toFixed(2))}catch(e){err(e)}}
 
 function rTasks(){let h=tasks.length?'':"<p class='small'>No task yet. Admin go add.</p>";tasks.forEach(t=>{const id=esc(t.id),s=subs[t.id],u=ui[t.id]||{};let b='';
  if(s&&s.status==='approved')b='<b style="color:#FFD700">✅ DONE</b>';
@@ -87,20 +125,23 @@ function rTasks(){let h=tasks.length?'':"<p class='small'>No task yet. Admin go 
   else if(u.sec>0)b+=`<div class="small">Wait ${u.sec} secs...</div>`;
   else b+=`<div class="small">✅ Time done! Upload proof</div><input type="file" accept="image/*" onchange="pick('${id}',this)">${u.file?`<div class="small">Selected: ${esc(u.file.name)}</div>`:''}<button onclick="submitProof('${id}')">Submit Proof</button>`}
  h+=`<div class="task"><b>${esc(t.title)}</b><br>Pay: ₦${Number(t.pay)||0}<br>${b}</div>`});$('tasks').innerHTML=h}
-function startTask(id){const t=tasks.find(x=>x.id===id);if(!t||!/^https?:\/\//i.test(t.link))return alert('Task link is not valid');window.open(t.link,'_blank','noopener');ui[id]={started:true,sec:20};rTasks();const iv=setInterval(()=>{ui[id].sec--;rTasks();if(ui[id].sec<=0)clearInterval(iv)},1000)}
+function startTask(id){const t=tasks.find(x=>x.id===id);if(!me.active)return alert('Activate your account first');if(!t||!/^https?:\/\//i.test(t.link))return alert('Task link is not valid');window.open(t.link,'_blank','noopener');ui[id]={started:true,sec:20};rTasks();const iv=setInterval(()=>{ui[id].sec--;rTasks();if(ui[id].sec<=0)clearInterval(iv)},1000)}
 function pick(id,i){ui[id].file=i.files[0];rTasks()}
 function shrink(f){return new Promise((ok,no)=>{const i=new Image();i.onload=()=>{const k=Math.min(1,900/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=i.width*k;c.height=i.height*k;c.getContext('2d').drawImage(i,0,0,c.width,c.height);let q=.7,o=c.toDataURL('image/jpeg',q);while(o.length>450000&&q>.3){q-=.1;o=c.toDataURL('image/jpeg',q)}ok(o)};i.onerror=()=>no(new Error('Cannot read that image'));i.src=URL.createObjectURL(f)})}
 async function submitProof(id){const f=ui[id]&&ui[id].file;if(!f)return alert('Upload screenshot');const t=tasks.find(x=>x.id===id);try{const proof=await shrink(f),r=db.collection('submissions').doc(U.uid+'_'+id);if(subs[id]&&subs[id].status==='rejected')await r.update({proof,status:'pending',createdAt:FV.serverTimestamp()});else await r.set({uid:U.uid,email:me.email,taskId:id,title:t.title,pay:t.pay,proof,status:'pending',createdAt:FV.serverTimestamp()});delete ui[id];alert('Proof sent!')}catch(e){err(e)}}
 
-function toggleW(){const c=$('wCur').value;$('wNaira').style.display=c==='NGN'?'block':'none';$('wCrypto').style.display=c==='NGN'?'none':'block'}
-async function withdraw(){const cur=$('wCur').value;let a=+$('wAmt').value,d;if(!(a>0))return alert('Put amount');
+function toggleW(){const c=$('wCur').value;$('wNaira').style.display=c==='NGN'?'block':'none';$('wCrypto').style.display=c==='NGN'?'none':'block':'none';$('wCrypto').style.display=c==='NGN'?'none':'block'}
+async function withdraw(){const cur=$('wCur').value;let a=+$('wAmt').value,d;if(!(a>0))return alert('Put amount');if(!me.active)return alert('Activate your account first');
  if(cur==='NGN'){d={bank:$('wBank').value,acc:$('wAcc').value.trim(),name:$('wName').value.trim()};if(!/^\d{10}$/.test(d.acc)||!d.name)return alert('Put correct 10-digit account number and name')}
  else{d={wallet:$('wWallet').value.trim(),network:$('wNetwork').value.trim()};if(!d.wallet||!d.network)return alert('Put wallet address and network');a*=RATE}
- a=Math.round(a*100)/100;if(a<MINW)return alert('Minimum withdraw na ₦'+MINW);
- try{await collect(true);if(a>me.balance)return alert('Balance no reach');const id='W'+Date.now()+U.uid.slice(0,5),b=db.batch();
+ a=Math.round(a*100)/100;if(a<MINW)return alert('Minimum withdraw na ₦'+MINW);if(a>me.naira)return alert('Naira balance no reach');
+ try{const id='W'+Date.now()+U.uid.slice(0,5),b=db.batch();
   b.set(db.collection('withdrawals').doc(id),{uid:U.uid,email:me.email,amt:a,cur,detail:d,status:'pending',createdAt:FV.serverTimestamp()});
-  b.update(db.collection('users').doc(U.uid),{balance:FV.increment(-a),lastWid:id});await b.commit();$('wAmt').value='';alert('Withdraw request sent!')}catch(e){err(e)}}
+  b.update(db.collection('users').doc(U.uid),{naira:FV.increment(-a),lastWid:id});await b.commit();$('wAmt').value='';alert('Withdraw request sent!')}catch(e){err(e)}}
 function rWd(){const w=[...wds].sort((a,b)=>tms(b.createdAt)-tms(a.createdAt));$('history').innerHTML=w.map(x=>`<div class="task small">₦${Number(x.amt).toFixed(2)} (${esc(x.cur)}) - ${esc(x.status)}</div>`).join('')||"<p class='small'>No withdrawals yet.</p>"}
+
+function rTeam(){$('rN').innerText=refs.length;$('rE').innerText=refs.filter(r=>r.paid).length*(CF.refBonus||0)}
+function copyRef(){const v=$('refLink').value;(navigator.clipboard?navigator.clipboard.writeText(v):Promise.reject()).then(()=>alert('Link copied!')).catch(()=>{$('refLink').select();alert('Press and hold the link to copy')})}
 
 async function complain(){const m=$('complaint').value.trim();if(!m)return alert('Write message');try{await db.collection('chats').add({uid:U.uid,email:me.email,from:'user',msg:m.slice(0,500),createdAt:FV.serverTimestamp()});$('complaint').value=''}catch(e){err(e)}}
 function rChat(){const c=[...chats].sort((a,b)=>tms(a.createdAt)-tms(b.createdAt));$('chatBox').innerHTML=c.map(x=>`<div class="chatMsg ${x.from==='admin'?'chatAdmin':''}"><b>${x.from==='admin'?'👑 ADMIN':'You'}:</b> ${esc(x.msg)}</div>`).join('')||"<p class='small'>No message yet.</p>"}
