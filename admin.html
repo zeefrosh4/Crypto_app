@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex">
-<title>ZEEFROSH Admin</title>
+<title>ZEEFROSH — Admin Console</title>
 <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
@@ -18,10 +18,27 @@ label{font-size:12px;color:#aaa;display:block;margin-top:8px}
 .task{background:#111100;border:1px solid #FFD70044;padding:12px;border-radius:14px;margin-top:10px;word-break:break-word}
 .chatMsg{background:#222200;padding:8px;border-radius:12px;margin-top:6px} .chatAdmin{background:#FFD700;color:#000}
 .small{font-size:12px;color:#aaa} .goldText{color:#FFD700} img{max-width:100%;border-radius:10px;margin-top:6px}
+
+/* ZEEFROSH identity refresh — admin visual layer only */
+:root{color-scheme:dark;--navy:#071321;--emerald:#13d68b;--mint:#a8ffd8;--line:rgba(19,214,139,.22)}
+body{font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;background:radial-gradient(ellipse at 50% -15%,#123d42,#071321 68%);color:#eef8f5}
+.top{background:rgba(4,15,27,.9);border-bottom:1px solid var(--line);padding:14px 16px}
+.brand-lockup{display:flex;align-items:center;gap:9px;color:var(--emerald)}
+.brand-mark{width:38px;height:38px;display:grid;place-items:center;border:1px solid #13d68b88;border-radius:12px;background:linear-gradient(145deg,#123c3b,#0a1c2a);flex:none}
+.brand-mark svg{width:29px;height:29px}
+.brand-word{font-size:19px;font-weight:950;letter-spacing:1.4px;color:#f3fff9;line-height:1}
+.brand-word small{display:block;margin-top:4px;font-size:8px;letter-spacing:2.5px;color:#91a9ba}
+.card{background:linear-gradient(145deg,rgba(17,43,61,.96),rgba(7,22,37,.97));border:1px solid var(--line);border-radius:20px;box-shadow:0 14px 36px #0004}
+.goldText{color:var(--mint)}
+button{background:linear-gradient(105deg,#13d68b,#a8f56b);color:#05251c}
+input{background:#071827;border:1px solid #29475b;color:#f2fff9}
+.task{background:#071827;border:1px solid #13d68b33}
+.small{color:#9eb3c2}
+
 </style>
 </head>
 <body>
-<div class="top"><div class="logo">ZEEFROSH ADMIN</div><button id="out" onclick="auth.signOut()" style="width:auto;display:none;margin:0">Logout</button></div>
+<div class="top"><div class="brand-lockup"><span class="brand-mark"><svg viewBox="0 0 48 48" role="img" aria-label="ZEEFROSH emblem"><path d="M24 3 43 14v20L24 45 5 34V14L24 3Z" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="M14 15h21L17 33h18" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="square" stroke-linejoin="miter"/><path d="m31 27 4 6-7 1" fill="none" stroke="#C9FFE1" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="brand-word">ZEEFROSH<small> ZFH NETWORK</small></span></div><span style="font-size:10px;letter-spacing:2px;color:#91a9ba;font-weight:800">ADMIN CONSOLE</span><button id="out" onclick="auth.signOut()" style="width:auto;display:none;margin:0">Logout</button></div>
 <div id="login" class="card"><h3 class="goldText">Admin Login</h3><input id="email" type="email" placeholder="Admin email"><input id="pass" type="password" placeholder="Password"><button onclick="login()">Login</button></div>
 
 <div id="panel" style="display:none">
