@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ZEEFROSH test</title>
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+</head>
+<body style="font-family:Arial;background:#111;color:#fff;padding:14px">
+<h3>ZEEFROSH test page</h3>
+<pre id="o" style="white-space:pre-wrap;background:#000;padding:10px;border-radius:8px">Starting...</pre>
+<input id="e" type="email" placeholder="email" style="width:100%;padding:12px;margin:4px 0">
+<input id="p" type="password" placeholder="password" style="width:100%;padding:12px;margin:4px 0">
+<button onclick="go('in')" style="padding:14px;width:100%;margin-top:6px">Test Login</button>
+<button onclick="go('new')" style="padding:14px;width:100%;margin-top:6px">Test Create Account</button>
+<script>
+const o=document.getElementById('o'),log=t=>{o.textContent+='\n'+t};
+window.onerror=(m)=>log('SCRIPT ERROR: '+m);
+window.addEventListener('unhandledrejection',e=>log('PROMISE ERROR: '+(e.reason&&e.reason.message||e.reason)));
+log('1. Page script is running');
+log('2. Firebase code loaded: '+(typeof firebase!=='undefined'));
+let auth,db;
+try{
+  firebase.initializeApp({apiKey:"AIzaSyC5ghQTKpMkgQTyhadHom6gKVu3o7_gXgo",authDomain:"zeefrosh.firebaseapp.com",projectId:"zeefrosh",storageBucket:"zeefrosh.firebasestorage.app",messagingSenderId:"105306614594",appId:"1:105306614594:web:81f1ad9aefba96606fb6db"});
+  auth=firebase.auth();db=firebase.firestore();
+  log('3. Firebase started OK');
+}catch(e){log('3. Firebase start FAILED: '+e.message)}
+async function go(k){
+  const em=document.getElementById('e').value.trim().toLowerCase(),pw=document.getElementById('p').value;
+  log('--- '+(k==='in'?'Login':'Create account')+' for '+em);
+  try{
+    const r=k==='in'?await auth.signInWithEmailAndPassword(em,pw):await auth.createUserWithEmailAndPassword(em,pw);
+    log('4. Auth OK. UID: '+r.user.uid);
+    try{
+      const s=await db.collection('users').doc(r.user.uid).get();
+      log('5. Your record exists: '+s.exists);
+      if(s.exists)log('   fields: '+Object.keys(s.data()).join(', '));
+    }catch(e){log('5. Could not read your record: '+e.code+' '+e.message)}
+  }catch(e){log('4. FAILED: '+e.code+' - '+e.message)}
+}
+</script>
+</body>
+</html>
