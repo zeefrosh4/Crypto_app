@@ -3,42 +3,39 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ZEEFROSH test</title>
+<title>ZEEFROSH test 2</title>
 <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
 </head>
 <body style="font-family:Arial;background:#111;color:#fff;padding:14px">
-<h3>ZEEFROSH test page</h3>
+<h3>ZEEFROSH test page 2</h3>
 <pre id="o" style="white-space:pre-wrap;background:#000;padding:10px;border-radius:8px">Starting...</pre>
 <input id="e" type="email" placeholder="email" style="width:100%;padding:12px;margin:4px 0">
 <input id="p" type="password" placeholder="password" style="width:100%;padding:12px;margin:4px 0">
-<button onclick="go('in')" style="padding:14px;width:100%;margin-top:6px">Test Login</button>
-<button onclick="go('new')" style="padding:14px;width:100%;margin-top:6px">Test Create Account</button>
+<button onclick="go()" style="padding:14px;width:100%;margin-top:6px">Login + test everything</button>
 <script>
 const o=document.getElementById('o'),log=t=>{o.textContent+='\n'+t};
 window.onerror=(m)=>log('SCRIPT ERROR: '+m);
 window.addEventListener('unhandledrejection',e=>log('PROMISE ERROR: '+(e.reason&&e.reason.message||e.reason)));
-log('1. Page script is running');
-log('2. Firebase code loaded: '+(typeof firebase!=='undefined'));
-let auth,db;
-try{
-  firebase.initializeApp({apiKey:"AIzaSyC5ghQTKpMkgQTyhadHom6gKVu3o7_gXgo",authDomain:"zeefrosh.firebaseapp.com",projectId:"zeefrosh",storageBucket:"zeefrosh.firebasestorage.app",messagingSenderId:"105306614594",appId:"1:105306614594:web:81f1ad9aefba96606fb6db"});
-  auth=firebase.auth();db=firebase.firestore();
-  log('3. Firebase started OK');
-}catch(e){log('3. Firebase start FAILED: '+e.message)}
-async function go(k){
+firebase.initializeApp({apiKey:"AIzaSyC5ghQTKpMkgQTyhadHom6gKVu3o7_gXgo",authDomain:"zeefrosh.firebaseapp.com",projectId:"zeefrosh",storageBucket:"zeefrosh.firebasestorage.app",messagingSenderId:"105306614594",appId:"1:105306614594:web:81f1ad9aefba96606fb6db"});
+const auth=firebase.auth(),db=firebase.firestore(),FV=firebase.firestore.FieldValue;
+log('Ready.');
+async function go(){
   const em=document.getElementById('e').value.trim().toLowerCase(),pw=document.getElementById('p').value;
-  log('--- '+(k==='in'?'Login':'Create account')+' for '+em);
   try{
-    const r=k==='in'?await auth.signInWithEmailAndPassword(em,pw):await auth.createUserWithEmailAndPassword(em,pw);
-    log('4. Auth OK. UID: '+r.user.uid);
-    try{
-      const s=await db.collection('users').doc(r.user.uid).get();
-      log('5. Your record exists: '+s.exists);
-      if(s.exists)log('   fields: '+Object.keys(s.data()).join(', '));
-    }catch(e){log('5. Could not read your record: '+e.code+' '+e.message)}
-  }catch(e){log('4. FAILED: '+e.code+' - '+e.message)}
+    const r=await auth.signInWithEmailAndPassword(em,pw);const u=r.user;
+    log('1. Login OK. UID: '+u.uid);
+    const ref=db.collection('users').doc(u.uid);
+    try{const s=await ref.get();log('2. Read my record OK. Exists: '+s.exists);if(s.exists)log('   fields: '+Object.keys(s.data()).join(', '));
+      if(!s.exists){
+        try{await ref.set({email:u.email.toLowerCase(),zfh:0,naira:0,mineStart:null,createdAt:FV.serverTimestamp()});log('3. CREATE record OK. The rules are fine. Now reload the main site.')}
+        catch(e){log('3. CREATE record FAILED: '+e.code+' | '+e.message)}
+      }
+    }catch(e){log('2. READ my record FAILED: '+e.code+' | '+e.message)}
+    try{const c=await db.collection('config').doc('economy').get();log('4. Read economy settings OK. Saved: '+c.exists)}catch(e){log('4. READ economy FAILED: '+e.code+' | '+e.message)}
+    try{const t=await db.collection('tasks').get();log('5. Read tasks OK. Count: '+t.size)}catch(e){log('5. READ tasks FAILED: '+e.code+' | '+e.message)}
+  }catch(e){log('1. LOGIN FAILED: '+e.code+' | '+e.message)}
 }
 </script>
 </body>
