@@ -57,6 +57,7 @@ input,select,textarea{background:#071827;border:1px solid #29475b;color:#f2fff9}
 nav{background:rgba(4,15,27,.94);border-top:1px solid var(--line);backdrop-filter:blur(16px)}
 nav button.on{color:var(--mint)}
 .warn{border-color:#e45b69;background:linear-gradient(145deg,#351b2b,#0b1a2a)}
+.tgBadge{display:inline-block;margin-left:6px;padding:4px 8px;border-radius:20px;background:#102b3b;border:1px solid #13d68b55;color:#b7ffdc;font-size:10px;font-weight:700;vertical-align:middle}
 .adBox{background:#e9f1f2;color:#172633}
 #auth{max-width:560px;margin:28px auto;padding:24px}
 #auth h2{font-size:27px;letter-spacing:-.7px}
@@ -72,10 +73,10 @@ nav button.on{color:var(--mint)}
 <div id="auth" class="card"><h2 class="goldText">Welcome to ZFH Mining Network</h2><p class="small">Mine ZFH, do tasks, invite friends and convert to naira.</p><input id="email" type="email" placeholder="Email"><input id="pass" type="password" placeholder="Password (min 6)"><button onclick="login()">Login</button><button class="dark" onclick="register()">Create Account</button><p class="small"><a href="#" onclick="reset();return false" style="color:#FFD700">Forgot password?</a></p></div>
 
 <div id="app" style="display:none">
-<div id="warn" class="card warn" style="display:none"><b>⚠️ ACCOUNT NOT ACTIVE</b><p class="small">Step 1: link your Telegram. Step 2: join our channel. Step 3: tap Verify. Your account turns Active after the bot confirms you joined.</p><button class="dark" onclick="linkTg()">1. Link Telegram</button><button class="dark" onclick="joinCh()">2. Join Telegram Channel</button><button onclick="verifyTg()">3. I joined - Verify</button><p class="small" id="tgMsg"></p></div>
+
 
 <div id="page-home" class="page on">
-<div class="card" style="text-align:center"><p class="small">YOUR ZFH BALANCE <span id="stTxt"></span></p><div id="coin" class="coin"><span id="zBig">0.00</span><small>ZFH</small></div><p class="small">≈ ₦<span id="zVal">0.00</span> at today's rate</p><button id="mineBtn" onclick="toggleMine()">▶ START MINING</button>
+<div class="card" style="text-align:center"><p class="small">YOUR ZFH BALANCE <span id="stTxt"></span><span id="mineTgStatus" class="tgBadge">Telegram: checking</span></p><div id="coin" class="coin"><span id="zBig">0.00</span><small>ZFH</small></div><p class="small">≈ ₦<span id="zVal">0.00</span> at today's rate</p><button id="mineBtn" onclick="toggleMine()">▶ START MINING</button>
 <div class="grid"><div class="stat">Mining speed<b id="rTxt">0 ZFH/sec</b></div><div class="stat">Rate<b id="cTxt">-</b></div></div>
 <div class="grid"><button class="dark" onclick="showPage('tasks')">📋 Tasks</button><button class="dark" onclick="showPage('wallet')">💱 Convert</button></div></div>
 <div class="adBox"><b style="font-size:11px">ADVERTISEMENT</b><br><script>atOptions={'key':'d09ed80446f4c280d5c08f3278e510cd','format':'iframe','height':250,'width':300,'params':{}};</script><script src="https://bauval.org/22/d09ed80446f4c280d5c08f3278e510cd"></script></div>
@@ -91,7 +92,7 @@ nav button.on{color:var(--mint)}
 
 <div id="page-support" class="page"><div class="card"><h3 class="goldText">💬 Support Chat</h3><div id="chatBox"></div><textarea id="complaint" maxlength="500" placeholder="Write your message..."></textarea><button onclick="complain()">Send Message</button></div></div>
 
-<div id="page-me" class="page"><div class="card"><h3 class="goldText">👤 Profile</h3><p id="pEmail"></p><p class="small">ZFH is a reward token for activity on this site. Rates can change.</p><button class="red" onclick="auth.signOut()">Logout</button></div></div>
+<div id="page-me" class="page"><div class="card"><h3 class="goldText">👤 Profile</h3><p id="pEmail"></p><p class="small">ZFH is a reward token for activity on this site. Rates can change.</p></div><div class="card" id="activationCard"><h3 class="goldText">🛡️ Account Activation</h3><p class="small" id="activationState">Checking your Telegram membership status...</p><div id="activationActions"><p class="small">To activate your account, complete these three steps:</p><button class="dark" onclick="linkTg()">1. Link Telegram</button><button class="dark" onclick="joinCh()">2. Join Official Telegram Channel</button><button onclick="verifyTg()">3. Verify Membership</button><p class="small" id="tgMsg"></p></div></div><div class="card"><button class="red" onclick="auth.signOut()">Logout</button></div></div>
 
 <nav><button id="tab-home" class="on" onclick="showPage('home')">⛏️<br>Mine</button><button id="tab-tasks" onclick="showPage('tasks')">📋<br>Tasks</button><button id="tab-wallet" onclick="showPage('wallet')">💱<br>Wallet</button><button id="tab-team" onclick="showPage('team')">👥<br>Team</button><button id="tab-support" onclick="showPage('support')">💬<br>Support</button><button id="tab-me" onclick="showPage('me')">👤<br>Me</button></nav>
 </div>
@@ -131,7 +132,7 @@ function start(u){if(U&&U.uid===u.uid)return;U=u;const c=n=>db.collection(n),f=(
 function stop(){un.forEach(f=>f());un=[];U=null;me=null;$('app').style.display='none';$('auth').style.display='block'}
 
 function bal(){const z=me.zfh+pend();$('zT').innerText=fmt(Math.floor(z));$('zBig').innerText=z.toFixed(2);$('nT').innerText=me.naira.toFixed(2);$('zVal').innerText=(z*CF.ngnPer1000/1000).toFixed(2);$('wZ').innerText=fmt(me.zfh);$('wN').innerText=me.naira.toFixed(2);cInfo()}
-function mineUI(){const on=!!me.mineStart;$('coin').classList.toggle('mining',on);$('mineBtn').innerText=on?'⏸ STOP MINING':'▶ START MINING';$('warn').style.display=me.active?'none':'block';$('stTxt').innerHTML=me.active?'• <b style="color:#4ade80">ACTIVE</b>':'• <b style="color:#ef4444">NOT ACTIVE</b>';$('rTxt').innerText=CF.mineRate+' ZFH/sec';$('cTxt').innerText='1,000 ZFH = ₦'+CF.ngnPer1000;$('rb').innerText=CF.refBonus}
+function mineUI(){const on=!!me.mineStart;$('coin').classList.toggle('mining',on);$('mineBtn').innerText=on?'⏸ STOP MINING':'▶ START MINING';$('stTxt').innerHTML=me.active?'• <b style="color:#4ade80">ACTIVE</b>':'• <b style="color:#ef4444">NOT ACTIVE</b>';$('mineTgStatus').innerText=me.active?'Telegram: VERIFIED':'Telegram: ACTION REQUIRED';$('activationState').innerText=me.active?'✅ Telegram membership verified. Your account is active.':'⚠️ Your account is not active yet. Complete Telegram verification below to unlock mining.';$('activationActions').style.display=me.active?'none':'block';$('rTxt').innerText=CF.mineRate+' ZFH/sec';$('cTxt').innerText='1,000 ZFH = ₦'+CF.ngnPer1000;$('rb').innerText=CF.refBonus}
 
 // ---- Telegram activation (uses the zeefrosh-telegram-verifier Worker) ----
 function joinCh(){window.open(CHANNEL,'_blank','noopener')}
