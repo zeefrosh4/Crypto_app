@@ -12,6 +12,7 @@ service cloud.firestore {
      && request.resource.data.uid==request.auth.uid
      && request.resource.data.usernameLower==usernameLower
      && request.resource.data.username is string
+     && request.resource.data.username==usernameLower
      && request.resource.data.createdAt is timestamp;
    allow update,delete: if false;
   }
