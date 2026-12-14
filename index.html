@@ -102,13 +102,14 @@ $('register').onclick=async()=>{
   await db.collection('profiles').doc(cred.user.uid).set({username,usernameLower,email,phoneNumber,createdAt:firebase.firestore.FieldValue.serverTimestamp()});
   registering=false;
   say('authMsg','Account created successfully.');
-  await session(cred.user);
  }catch(e){
   registering=false;
   if(claimCreated&&cred){try{const ref=db.collection('username_claims').doc(usernameLower);await db.runTransaction(async tx=>{const snap=await tx.get(ref);if(snap.exists&&snap.data().uid===cred.user.uid)tx.delete(ref)})}catch(cleanupError){}}
   if(cred){try{await cred.user.delete()}catch(cleanupError){}}
   say('authMsg',e.message||'Could not create your account. Please try again.');
+  return;
  }
+ try{await session(cred.user)}catch(e){say('authMsg','Account created, but the dashboard could not load: '+e.message)}finally{registering=false}
 };
 function stopSubs(){offs.forEach(f=>f());offs=[]}
 async function session(u){me=u;points=Number(localStorage.getItem('zf_demo_'+u.uid)||0);$('auth').classList.add('hidden');$('app').classList.remove('hidden');say('who',u.email||'');say('uid',u.uid);say('topAvatar',(u.email||'Z').charAt(0).toUpperCase());$('ref').textContent=location.origin+location.pathname+'?ref='+u.uid.slice(0,8);paint();let profile=db.collection('profiles').doc(u.uid);if(!(await profile.get()).exists)await profile.set({email:u.email||'',username:u.displayName||'',createdAt:firebase.firestore.FieldValue.serverTimestamp()});try{let a=await db.collection('admin_users').doc(u.uid).get();admin=a.exists&&a.data().active===true}catch(e){admin=false}$('adminEntry').classList.toggle('hidden',!admin);$('mobileAdminEntry').classList.toggle('hidden',!admin);document.querySelector('.mobile-nav').style.gridTemplateColumns=admin?'repeat(6,1fr)':'repeat(5,1fr)';stopSubs();if(localStorage.getItem('zf_mining_running_'+u.uid)==='1')beginMining(true);else showMining(false);
@@ -364,5 +365,5 @@ function renderAdminRequests(a){
  });
 }
 function renderInbox(a){$('inbox').innerHTML='';a.forEach(x=>{let d=document.createElement('div');d.className='item';d.textContent=(x.email||x.uid)+': '+x.message;if(x.from==='user'){let b=document.createElement('button');b.textContent='Reply';b.onclick=async()=>{let r=prompt('Reply message');if(r)await db.collection('support_messages').add({uid:x.uid,email:x.email||'',message:r,from:'admin',createdAt:firebase.firestore.FieldValue.serverTimestamp()})};d.append(b)}$('inbox').append(d)})}
-auth.onAuthStateChanged(u=>{if(u&&registering)return;if(u)session(u).then(()=>loadTelegramStatus(true)).catch(e=>say('authMsg','Setup error: '+e.message));else{me=null;admin=false;$('app').classList.add('hidden');$('auth').classList.remove('hidden')}});
+auth.onAuthStateChanged(u=>{if(u&&(registering||(me&&me.uid===u.uid)))return;if(u)session(u).then(()=>loadTelegramStatus(true)).catch(e=>say('authMsg','Setup error: '+e.message));else{me=null;admin=false;$('app').classList.add('hidden');$('auth').classList.remove('hidden')}});
 </script></body></html>
