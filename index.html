@@ -105,7 +105,7 @@ $('register').onclick=async()=>{
  }catch(e){
   registering=false;
   if(claimCreated&&cred){try{const ref=db.collection('username_claims').doc(usernameLower);await db.runTransaction(async tx=>{const snap=await tx.get(ref);if(snap.exists&&snap.data().uid===cred.user.uid)tx.delete(ref)})}catch(cleanupError){}}
-  if(cred){try{await cred.user.delete()}catch(cleanupError){}}
+  if(cred){try{await cred.user.delete()}catch(cleanupError){try{await auth.signOut()}catch(signOutError){}}}
   say('authMsg',e.message||'Could not create your account. Please try again.');
   return;
  }
