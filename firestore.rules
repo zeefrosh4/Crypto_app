@@ -4,15 +4,36 @@ service cloud.firestore {
   function signedIn(){return request.auth != null;}
   function admin(){return signedIn() && exists(/databases/$(database)/documents/admin_users/$(request.auth.uid)) && get(/databases/$(database)/documents/admin_users/$(request.auth.uid)).data.active == true;}
   match /admin_users/{uid}{allow read: if admin() || (signedIn() && request.auth.uid==uid);allow write: if false;}
-  match /profiles/{uid}{
-   allow read: if signedIn() && (request.auth.uid==uid || admin());
+  match /username_claims/{usernameLower}{
+   allow read: if signedIn();
    allow create: if signedIn()
-     && request.auth.uid==uid
-     && request.resource.data.keys().hasAll(['email','username','createdAt'])
-     && request.resource.data.keys().hasOnly(['email','username','createdAt'])
-     && request.resource.data.email is string
+     && request.resource.data.keys().hasAll(['uid','username','usernameLower','createdAt'])
+     && request.resource.data.keys().hasOnly(['uid','username','usernameLower','createdAt'])
+     && request.resource.data.uid==request.auth.uid
+     && request.resource.data.usernameLower==usernameLower
      && request.resource.data.username is string
      && request.resource.data.createdAt is timestamp;
+   allow update,delete: if false;
+  }
+  match /profiles/{uid}{
+   allow read: if signedIn() && (request.auth.uid==uid || admin());
+   allow create: if signedIn() && request.auth.uid==uid && (
+     (request.resource.data.keys().hasAll(['email','username','createdAt'])
+       && request.resource.data.keys().hasOnly(['email','username','createdAt'])
+       && request.resource.data.email is string
+       && request.resource.data.username is string
+       && request.resource.data.createdAt is timestamp)
+     ||
+     (request.resource.data.keys().hasAll(['email','username','usernameLower','phoneNumber','createdAt'])
+       && request.resource.data.keys().hasOnly(['email','username','usernameLower','phoneNumber','createdAt'])
+       && request.resource.data.email is string
+       && request.resource.data.username is string
+       && request.resource.data.usernameLower is string
+       && request.resource.data.phoneNumber is string
+       && request.resource.data.createdAt is timestamp
+       && exists(/databases/$(database)/documents/username_claims/$(request.resource.data.usernameLower))
+       && get(/databases/$(database)/documents/username_claims/$(request.resource.data.usernameLower)).data.uid==request.auth.uid)
+   );
    allow update,delete: if admin();
   }
   match /admin_member_notes/{id}{allow read,create,update,delete: if admin();}
