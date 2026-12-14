@@ -13,4 +13,12 @@ This branch is isolated from the current website branch. No live Firebase rules 
 ## Required before production
 Existing profiles must be checked for duplicate usernames (case-insensitive) and their names pre-populated into username_claims. This backfill is essential: otherwise a new registration could claim a username already used by a legacy account. Do not deploy the revised Firestore rules or publish this branch until that migration is reviewed and completed.
 
-The current profile creation rule intentionally continues to accept the legacy three-field profile shape used by existing accounts; the new phone field is required only for new registrations. (The matching rule update below will be adjusted to preserve that compatibility before deployment.)
+The proposed profile creation rule continues to accept the legacy three-field profile shape used by existing accounts. New registrations write usernameLower and phoneNumber and must own the matching username_claims record.
+
+
+## Compatibility and migration gate
+- Existing signed-in members with no profile document can still receive the legacy email/username/createdAt profile shape.
+- New registrations create username_claims/{lowercase username} and a profile containing usernameLower and phoneNumber.
+- Before publishing, run an admin-controlled audit/backfill of all existing profile usernames into username_claims. Resolve case-insensitive duplicates first. Never overwrite an existing claim owned by another UID.
+- Review Firestore rules in the Firebase Rules Playground and test legacy profile creation, new claim creation, duplicate claim rejection, profile claim ownership, and denied claim edits/deletes.
+- The current branch is not production-ready until the migration and rules tests pass.
