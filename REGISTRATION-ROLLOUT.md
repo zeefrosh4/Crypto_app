@@ -17,8 +17,10 @@ The proposed profile creation rule continues to accept the legacy three-field pr
 
 
 ## Compatibility and migration gate
-- Existing signed-in members with no profile document can still receive the legacy email/username/createdAt profile shape.
+- Existing signed-in members with no profile document can still receive the legacy email/username/createdAt profile shape only when their UID is pre-approved in legacy_profile_allowlist.
 - New registrations create username_claims/{lowercase username} and a profile containing usernameLower and phoneNumber.
 - Before publishing, run an admin-controlled audit/backfill of all existing profile usernames into username_claims. Resolve case-insensitive duplicates first. Never overwrite an existing claim owned by another UID.
 - Review Firestore rules in the Firebase Rules Playground and test legacy profile creation, new claim creation, duplicate claim rejection, profile claim ownership, and denied claim edits/deletes.
 - The current branch is not production-ready until the migration and rules tests pass.
+
+- Before rollout, populate legacy_profile_allowlist only with verified existing account UIDs that genuinely need the legacy profile-creation path. New accounts must not be added to this list.
