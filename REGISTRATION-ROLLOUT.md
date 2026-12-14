@@ -4,7 +4,7 @@ This branch is isolated from the current website branch. No live Firebase rules 
 
 ## Changes prepared
 - Registration adds a phone number field.
-- Username format is 3–20 letters, numbers, or underscores.
+- Username format is 3–20 letters, numbers, or underscores; stored usernames are normalized to lowercase.
 - Password minimum is 8 characters; password confirmation remains enforced.
 - Username claims use a deterministic lowercase document ID and a Firestore transaction to prevent two new registrations claiming the same name at the same time.
 - Login includes Firebase's password-reset email flow.
