@@ -84,7 +84,54 @@ body.member-ready .top .chips{display:flex}
 #page-home>.card{padding:22px}
 @media(min-width:700px){#app{max-width:760px;margin:0 auto}.top{padding-left:max(16px,calc((100% - 760px)/2));padding-right:max(16px,calc((100% - 760px)/2))}}
 
-\n/* Ensure Telegram activation actions remain visible and tappable on mobile */\n#activationCard .activation-actions{display:grid!important;grid-template-columns:1fr;gap:10px;margin-top:14px}\n#activationCard .activation-actions>button{display:block!important;visibility:visible!important;opacity:1!important;width:100%;min-height:54px;margin:0;padding:15px 14px;border-radius:14px;font-size:14px;line-height:1.35;position:relative;z-index:2;touch-action:manipulation;cursor:pointer}\n#activationCard .activation-actions>#tgMsg{min-height:18px;margin:4px 0 0;overflow-wrap:anywhere}\n</style>
+\n/* Ensure Telegram activation actions remain visible and tappable on mobile */\n#activationCard .activation-actions{display:grid!important;grid-template-columns:1fr;gap:10px;margin-top:14px}\n#activationCard .activation-actions>button{display:block!important;visibility:visible!important;opacity:1!important;width:100%;min-height:54px;margin:0;padding:15px 14px;border-radius:14px;font-size:14px;line-height:1.35;position:relative;z-index:2;touch-action:manipulation;cursor:pointer}\n#activationCard .activation-actions>#tgMsg{min-height:18px;margin:4px 0 0;overflow-wrap:anywhere}\n
+/* ZFH complete member experience — responsive refinement */
+html{scroll-behavior:smooth}
+body{padding-bottom:calc(82px + env(safe-area-inset-bottom));letter-spacing:.05px}
+#app{width:100%;max-width:820px;margin:0 auto;padding:8px 0 24px}
+.member-welcome{margin:14px 12px 18px;padding:18px 18px 17px;border:1px solid rgba(19,214,139,.2);border-radius:19px;background:linear-gradient(115deg,rgba(19,214,139,.13),rgba(10,31,48,.72) 62%,rgba(7,22,37,.92));display:flex;align-items:flex-start;justify-content:space-between;gap:12px;box-shadow:0 12px 32px #0003}
+.welcome-eyebrow{font-size:9px;letter-spacing:2px;font-weight:900;color:var(--emerald)}
+.member-welcome h1{font-size:clamp(20px,5vw,26px);line-height:1.2;margin:7px 0 5px;color:#f3fff9;overflow-wrap:anywhere}
+.member-welcome p{font-size:12px;line-height:1.5;color:#9eb3c2;margin:0;max-width:330px}
+.welcome-status{white-space:nowrap;padding:6px 9px;border:1px solid #13d68b44;border-radius:20px;color:#b7ffdc;background:#0b2632;font-size:10px;font-weight:800}
+.card{margin:12px;padding:17px;border-radius:19px}
+.card h3{font-size:17px;letter-spacing:-.2px;margin:2px 0 14px}
+#page-home>.card:first-child{padding:22px 18px}
+#page-home .coin{width:154px;height:154px;font-size:32px;margin:17px auto}
+.grid{gap:9px}
+.stat{padding:13px 9px;min-height:66px;display:flex;flex-direction:column;justify-content:center;gap:5px}
+.stat b{font-size:16px;overflow-wrap:anywhere}
+button{min-height:46px;border-radius:12px;font-size:14px;letter-spacing:.1px}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--mint);outline-offset:2px}
+input,select,textarea{min-height:46px;border-radius:11px}
+.task{padding:14px;border-radius:13px;line-height:1.55;overflow-wrap:anywhere}
+.task button{margin-top:10px}
+nav{padding-bottom:env(safe-area-inset-bottom);min-height:64px}
+nav button{min-width:0;flex:1;padding:9px 1px 8px;font-size:10px;line-height:1.45;white-space:nowrap}
+nav button.on{background:linear-gradient(180deg,#13d68b12,transparent);box-shadow:inset 0 2px #13d68b}
+#page-me .card:first-child p{overflow-wrap:anywhere}
+#activationCard .activation-actions{display:grid!important;grid-template-columns:1fr;gap:9px}
+#activationCard .activation-actions button{margin:0;min-height:50px}
+#activationCard #tgMsg{margin:5px 0 0;overflow-wrap:anywhere}
+#page-support #chatBox{max-height:48vh;overflow:auto;padding:2px}
+.chatMsg{font-size:13px;line-height:1.5;overflow-wrap:anywhere}
+.adBox{max-width:calc(100% - 24px);overflow:hidden;margin:12px auto}
+@media(min-width:600px){
+ .member-welcome{margin:18px 12px;padding:22px 24px}
+ .card{padding:21px}
+ #page-home>.card:first-child{padding:28px}
+ #activationCard .activation-actions{grid-template-columns:1fr 1fr}
+ #activationCard .activation-actions>button:last-of-type{grid-column:1/-1}
+}
+@media(max-width:360px){
+ .brand-word{font-size:17px}
+ .member-welcome{padding:15px}
+ .welcome-status{font-size:9px;padding:5px 7px}
+ nav button{font-size:9px}
+ .card{padding:14px}
+}
+
+</style>
 <script data-cfasync="false" src="https://bauval.org/14/5acf5ef5add7726e3d6b769a4dc7e1c8"></script>
 </head>
 <body>
@@ -95,6 +142,8 @@ body.member-ready .top .chips{display:flex}
 
 <div id="app" style="display:none">
 
+
+<div class="member-welcome"><div><span class="welcome-eyebrow">ZFH MEMBER AREA</span><h1 id="welcomeTitle">Your account overview</h1><p>Track your mining activity, rewards and account progress.</p></div><span class="welcome-status" id="welcomeStatus">Account</span></div>
 
 <div id="page-home" class="page on">
 <div class="card" style="text-align:center"><p class="small">YOUR ZFH BALANCE <span id="stTxt"></span><span id="mineTgStatus" class="tgBadge">Telegram: checking</span></p><div id="coin" class="coin"><span id="zBig">0.00</span><small>ZFH</small></div><p class="small">≈ ₦<span id="zVal">0.00</span> at today's rate</p><button id="mineBtn" onclick="toggleMine()">▶ START MINING</button>
@@ -148,7 +197,7 @@ async function register(){let c=cred();if(!c)return;const confirm=$('confirmPass
 async function reset(){let e=$('email').value.trim();if(!e)return alert('Enter your email first.');try{await auth.sendPasswordResetEmail(e);alert('Password reset link sent. Check your email.')}catch(x){err(x)}}
 auth.onAuthStateChanged(async u=>{if(signing)return;if(!u){stop();return}try{await u.reload()}catch(e){}const fresh=auth.currentUser;if(!fresh)return;if(!fresh.emailVerified){showVerify(fresh);return}$('verifyGate').style.display='none';start(fresh)});
 
-function start(u){if(!u||!u.emailVerified){if(u)showVerify(u);return}if(U&&U.uid===u.uid)return;document.body.classList.add('member-ready');U=u;const c=n=>db.collection(n),f=()=>{};
+function start(u){if(!u||!u.emailVerified){if(u)showVerify(u);return}if(U&&U.uid===u.uid)return;document.body.classList.add('member-ready');U=u;$('welcomeTitle').innerText='Welcome back, '+((u.email||'member').split('@')[0].replace(/[._-]+/g,' ')) ;$('welcomeStatus').innerText='Signed in';const c=n=>db.collection(n),f=()=>{};
  un.push(c('config').doc('economy').onSnapshot(s=>{if(s.exists)CF={...CF,...s.data(),ok:true};if(me){mineUI();bal()}},f));
  un.push(c('users').doc(u.uid).onSnapshot(s=>{if(!s.exists){if(!s.metadata.fromCache&&!signing)c('users').doc(u.uid).set({email:u.email.toLowerCase(),zfh:0,naira:0,mineStart:null,createdAt:FV.serverTimestamp()}).catch(f);return}
   const first=!me;me=s.data(EST);if(first){$('auth').style.display='none';$('app').style.display='block';$('pEmail').innerText=me.email;$('refLink').value=location.origin+location.pathname+'?ref='+u.uid;back()}mineUI();bal();rTasks()},f));
