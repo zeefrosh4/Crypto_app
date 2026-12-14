@@ -84,7 +84,12 @@ body.member-ready .top .chips{display:flex}
 #page-home>.card{padding:22px}
 @media(min-width:700px){#app{max-width:760px;margin:0 auto}.top{padding-left:max(16px,calc((100% - 760px)/2));padding-right:max(16px,calc((100% - 760px)/2))}}
 
-\n/* Ensure Telegram activation actions remain visible and tappable on mobile */\n#activationCard .activation-actions{display:grid!important;grid-template-columns:1fr;gap:10px;margin-top:14px}\n#activationCard .activation-actions>button{display:block!important;visibility:visible!important;opacity:1!important;width:100%;min-height:54px;margin:0;padding:15px 14px;border-radius:14px;font-size:14px;line-height:1.35;position:relative;z-index:2;touch-action:manipulation;cursor:pointer}\n#activationCard .activation-actions>#tgMsg{min-height:18px;margin:4px 0 0;overflow-wrap:anywhere}\n
+
+/* Ensure Telegram activation actions remain visible and tappable on mobile */
+#activationCard .activation-actions{display:grid!important;grid-template-columns:1fr;gap:10px;margin-top:14px}
+#activationCard .activation-actions>button{display:block!important;visibility:visible!important;opacity:1!important;width:100%;min-height:54px;margin:0;padding:15px 14px;border-radius:14px;font-size:14px;line-height:1.35;position:relative;z-index:2;touch-action:manipulation;cursor:pointer}
+#activationCard .activation-actions>#tgMsg{min-height:18px;margin:4px 0 0;overflow-wrap:anywhere}
+
 /* ZFH complete member experience — responsive refinement */
 html{scroll-behavior:smooth}
 body{padding-bottom:calc(82px + env(safe-area-inset-bottom));letter-spacing:.05px}
