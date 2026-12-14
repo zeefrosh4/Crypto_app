@@ -84,7 +84,7 @@ body.member-ready .top .chips{display:flex}
 #page-home>.card{padding:22px}
 @media(min-width:700px){#app{max-width:760px;margin:0 auto}.top{padding-left:max(16px,calc((100% - 760px)/2));padding-right:max(16px,calc((100% - 760px)/2))}}
 
-</style>
+\n/* Ensure Telegram activation actions remain visible and tappable on mobile */\n#activationCard .activation-actions{display:grid!important;grid-template-columns:1fr;gap:10px;margin-top:14px}\n#activationCard .activation-actions>button{display:block!important;visibility:visible!important;opacity:1!important;width:100%;min-height:54px;margin:0;padding:15px 14px;border-radius:14px;font-size:14px;line-height:1.35;position:relative;z-index:2;touch-action:manipulation;cursor:pointer}\n#activationCard .activation-actions>#tgMsg{min-height:18px;margin:4px 0 0;overflow-wrap:anywhere}\n</style>
 <script data-cfasync="false" src="https://bauval.org/14/5acf5ef5add7726e3d6b769a4dc7e1c8"></script>
 </head>
 <body>
@@ -113,7 +113,7 @@ body.member-ready .top .chips{display:flex}
 
 <div id="page-support" class="page"><div class="card"><h3 class="goldText">💬 Help &amp; Support</h3><div id="chatBox"></div><textarea id="complaint" maxlength="500" placeholder="Write your message..."></textarea><button onclick="complain()">Send Message</button></div></div>
 
-<div id="page-me" class="page"><div class="card"><h3 class="goldText">👤 My Account</h3><p id="pEmail"></p><p class="small">ZFH is a reward token for activity on this site. Rates can change.</p></div><div class="card" id="activationCard"><h3 class="goldText">🛡️ Account Activation</h3><p class="small" id="activationState">Checking your Telegram membership status...</p><div id="activationActions"><p class="small">To activate your account, complete these three steps:</p><button class="dark" onclick="linkTg()">1. Link Telegram</button><button class="dark" onclick="joinCh()">2. Join Official Telegram Channel</button><button onclick="verifyTg()">3. Verify Membership</button><p class="small" id="tgMsg"></p></div></div><div class="card"><button class="red" onclick="auth.signOut()">Logout</button></div></div>
+<div id="page-me" class="page"><div class="card"><h3 class="goldText">👤 My Account</h3><p id="pEmail"></p><p class="small">ZFH is a reward token for activity on this site. Rates can change.</p></div><div class="card" id="activationCard"><h3 class="goldText">🛡️ Account Activation</h3><p class="small" id="activationState">Checking your Telegram membership status...</p><div id="activationActions" class="activation-actions"><p class="small">Complete these steps in order to activate mining:</p><button class="dark activation-step" type="button" onclick="linkTg()">1. Link Telegram</button><button class="dark activation-step" type="button" onclick="joinCh()">2. Join Official Telegram Channel</button><button class="activation-step" type="button" onclick="verifyTg()">3. Verify Membership</button><p class="small" id="tgMsg" role="status" aria-live="polite"></p></div></div><div class="card"><button class="red" onclick="auth.signOut()">Logout</button></div></div>
 
 <nav><button id="tab-home" class="on" onclick="showPage('home')">⛏️<br>Mine</button><button id="tab-tasks" onclick="showPage('tasks')">📋<br>Tasks</button><button id="tab-wallet" onclick="showPage('wallet')">💱<br>Wallet</button><button id="tab-team" onclick="showPage('team')">👥<br>Team</button><button id="tab-support" onclick="showPage('support')">💬<br>Support</button><button id="tab-me" onclick="showPage('me')">👤<br>Account</button></nav>
 </div>
