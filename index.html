@@ -167,7 +167,7 @@ nav button.on{background:linear-gradient(180deg,#13d68b12,transparent);box-shado
 
 <div id="page-support" class="page"><div class="card"><h3 class="goldText">💬 Help &amp; Support</h3><div id="chatBox"></div><textarea id="complaint" maxlength="500" placeholder="Write your message..."></textarea><button onclick="complain()">Send Message</button></div></div>
 
-<div id="page-me" class="page"><div class="card"><h3 class="goldText">👤 My Account</h3><p id="pEmail"></p><label class="auth-label" for="profileUsername">Username</label><input id="profileUsername" type="text" maxlength="20" placeholder="Choose a username"><button class="dark" type="button" onclick="saveUsername()">Save Username</button><p id="usernameStatus" class="small" role="status" aria-live="polite"></p><p class="small">ZFH is a reward token for activity on this site. Rates can change.</p></div><div class="card" id="activationCard"><h3 class="goldText">🛡️ Account Activation</h3><p class="small" id="activationState">Checking your Telegram membership status...</p><div id="activationActions" class="activation-actions"><p class="small">Complete these steps in order to activate mining:</p><button class="dark activation-step" type="button" onclick="linkTg()">1. Link Telegram</button><button class="dark activation-step" type="button" onclick="joinCh()">2. Join Official Telegram Channel</button><button class="activation-step" type="button" onclick="verifyTg()">3. Verify Membership</button><p class="small" id="tgMsg" role="status" aria-live="polite"></p></div></div><div class="card"><button class="red" onclick="auth.signOut()">Logout</button></div></div>
+<div id="page-me" class="page"><div class="card"><h3 class="goldText">👤 My Account</h3><p id="pEmail"></p><label class="auth-label" for="profileUsername">Username</label><input id="profileUsername" type="text" maxlength="20" autocomplete="username" placeholder="Choose a username"><button class="dark" type="button" onclick="saveUsername()">Save Username</button><p id="usernameStatus" class="small" role="status" aria-live="polite"></p><p class="small">ZFH is a reward token for activity on this site. Rates can change.</p></div><div class="card"><h3 class="goldText">🔐 Change Password</h3><p class="small">Update your sign-in password. We’ll confirm your current password before saving the new one.</p><label class="auth-label" for="currentAccountPassword">Current password</label><input id="currentAccountPassword" type="password" autocomplete="current-password" placeholder="Enter current password"><label class="auth-label" for="newAccountPassword">New password</label><input id="newAccountPassword" type="password" autocomplete="new-password" placeholder="At least 8 characters"><label class="auth-label" for="confirmAccountPassword">Confirm new password</label><input id="confirmAccountPassword" type="password" autocomplete="new-password" placeholder="Re-enter new password"><button id="changePasswordButton" class="dark" type="button" onclick="changeAccountPassword()">Update Password</button><p id="passwordChangeStatus" class="small" role="status" aria-live="polite"></p></div><div class="card" id="activationCard"><h3 class="goldText">🛡️ Account Activation</h3><p class="small" id="activationState">Checking your Telegram membership status...</p><div id="activationActions" class="activation-actions"><p class="small">Complete these steps in order to activate mining:</p><button class="dark activation-step" type="button" onclick="linkTg()">1. Link Telegram</button><button class="dark activation-step" type="button" onclick="joinCh()">2. Join Official Telegram Channel</button><button class="activation-step" type="button" onclick="verifyTg()">3. Verify Membership</button><p class="small" id="tgMsg" role="status" aria-live="polite"></p></div></div><div class="card"><button class="red" onclick="auth.signOut()">Logout</button></div></div>
 
 <nav><button id="tab-home" class="on" onclick="showPage('home')">⛏️<br>Mine</button><button id="tab-tasks" onclick="showPage('tasks')">📋<br>Tasks</button><button id="tab-wallet" onclick="showPage('wallet')">💱<br>Wallet</button><button id="tab-team" onclick="showPage('team')">👥<br>Team</button><button id="tab-support" onclick="showPage('support')">💬<br>Support</button><button id="tab-me" onclick="showPage('me')">👤<br>Account</button></nav>
 </div>
@@ -213,6 +213,32 @@ function start(u){if(!u||!u.emailVerified){if(u)showVerify(u);return}if(U&&U.uid
  un.push(c('chats').where('uid','==',u.uid).onSnapshot(s=>{chats=s.docs.map(d=>d.data(EST));rChat()},f));
  un.push(c('referrals').where('referrerUid','==',u.uid).onSnapshot(s=>{refs=s.docs.map(d=>d.data());rTeam()},f));}
 async function saveUsername(){const value=$('profileUsername').value.trim(),status=$('usernameStatus');if(!validUsername(value)){status.innerText='Use 3–20 characters, start with a letter, and use only letters, numbers or underscores.';return}if(!U){status.innerText='Please sign in again.';return}try{await U.updateProfile({displayName:value});$('welcomeTitle').innerText='Welcome back, '+value;status.innerText='Username saved.'}catch(e){status.innerText='Could not save username. Please try again.';}}
+async function changeAccountPassword(){
+ const current=$('currentAccountPassword').value,newPass=$('newAccountPassword').value,confirm=$('confirmAccountPassword').value,status=$('passwordChangeStatus'),button=$('changePasswordButton');
+ if(!U||!U.email){status.innerText='Please sign in again.';return}
+ if(!current||!newPass||!confirm){status.innerText='Complete all three password fields.';return}
+ if(newPass.length<8){status.innerText='Your new password must contain at least 8 characters.';return}
+ if(newPass!==confirm){status.innerText='The new passwords do not match.';return}
+ if(current===newPass){status.innerText='Choose a different password from your current one.';return}
+ button.disabled=true;button.innerText='Updating...';status.innerText='Confirming your current password...';
+ try{
+  const credential=firebase.auth.EmailAuthProvider.credential(U.email,current);
+  await U.reauthenticateWithCredential(credential);
+  await U.updatePassword(newPass);
+  $('currentAccountPassword').value='';$('newAccountPassword').value='';$('confirmAccountPassword').value='';
+  status.innerText='Your password has been updated successfully.';
+ }catch(e){
+  const messages={
+   'auth/wrong-password':'Your current password is incorrect.',
+   'auth/invalid-credential':'Your current password is incorrect. Please check it and try again.',
+   'auth/weak-password':'Choose a stronger password with at least 8 characters.',
+   'auth/requires-recent-login':'Please sign out and sign in again, then retry the password change.',
+   'auth/too-many-requests':'Too many attempts. Please wait before trying again.',
+   'auth/network-request-failed':'Network connection failed. Check your connection and try again.'
+  };
+  status.innerText=messages[e.code]||'Password could not be updated. Please try again.';
+ }finally{button.disabled=false;button.innerText='Update Password'}
+}
 function stop(){document.body.classList.remove('member-ready');un.forEach(f=>f());un=[];U=null;me=null;$('app').style.display='none';$('verifyGate').style.display='none';$('auth').style.display='block'}
 
 function bal(){const z=me.zfh+pend();$('zT').innerText=fmt(Math.floor(z));$('zBig').innerText=z.toFixed(2);$('nT').innerText=me.naira.toFixed(2);$('zVal').innerText=(z*CF.ngnPer1000/1000).toFixed(2);$('wZ').innerText=fmt(me.zfh);$('wN').innerText=me.naira.toFixed(2);cInfo()}
