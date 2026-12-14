@@ -29,6 +29,7 @@ service cloud.firestore {
        && request.resource.data.email is string
        && request.resource.data.username is string
        && request.resource.data.usernameLower is string
+       && request.resource.data.username==request.resource.data.usernameLower
        && request.resource.data.phoneNumber is string
        && request.resource.data.createdAt is timestamp
        && exists(/databases/$(database)/documents/username_claims/$(request.resource.data.usernameLower))
