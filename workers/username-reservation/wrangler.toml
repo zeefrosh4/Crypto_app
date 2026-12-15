@@ -1,0 +1,9 @@
+name = "zfh-username-reservation-test"
+main = "src/index.js"
+compatibility_date = "2026-12-15"
+
+[observability]
+enabled = true
+
+[observability.traces]
+enabled = true
