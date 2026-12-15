@@ -1,0 +1,18 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Username claims are managed only by the trusted server-side Worker.
+    // Firebase Admin SDK requests bypass these client security rules.
+    // Do not grant browser clients direct access to username claim documents.
+    match /usernameClaims/{normalizedUsername} {
+      allow read, write: if false;
+    }
+
+    // Keep all other collections closed until each app feature has
+    // separately reviewed, least-privilege rules for the isolated test app.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
