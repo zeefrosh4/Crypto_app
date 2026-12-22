@@ -3,6 +3,15 @@ const JSON_HEADERS = {
   "Cache-Control": "no-store"
 };
 
+function constantTimeEqual(left, right) {
+  if (left.length !== right.length) return false;
+  let difference = 0;
+  for (let i = 0; i < left.length; i++) {
+    difference |= left.charCodeAt(i) ^ right.charCodeAt(i);
+  }
+  return difference === 0;
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
@@ -16,9 +25,26 @@ export default {
       }, { headers: JSON_HEADERS });
     }
 
-    // This diagnostic checks that the federated read-only identity can reach
-    // Firestore. It discards the response body and never returns member data.
     if (request.method === "POST" && url.pathname === "/internal/firebase-check") {
+      // Fail closed if the admin token has not been configured.
+      if (!env.MONITOR_ADMIN_TOKEN) {
+        return Response.json({ error: "Monitor authentication is not configured" }, {
+          status: 503,
+          headers: JSON_HEADERS
+        });
+      }
+
+      const authorization = request.headers.get("Authorization") || "";
+      const expected = `Bearer ${env.MONITOR_ADMIN_TOKEN}`;
+      if (!constantTimeEqual(authorization, expected)) {
+        return Response.json({ error: "Unauthorized" }, {
+          status: 401,
+          headers: JSON_HEADERS
+        });
+      }
+
+      // This diagnostic checks the federated read-only identity. It discards
+      // the Firestore response body and never returns member data.
       try {
         const response = await env.GCP_READONLY.fetch(
           "https://firestore.googleapis.com/v1/projects/zeefrosh/databases/(default)/documents:listCollectionIds",
@@ -29,7 +55,6 @@ export default {
           }
         );
 
-        // Do not expose Firestore response content, collection names, or errors.
         return Response.json({
           service: "zfh-monitor",
           firebaseConnected: response.ok,
