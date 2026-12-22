@@ -34,3 +34,16 @@ npx wrangler deploy --config wrangler.jsonc
 ```
 
 The deployed Worker must be tested before enabling any monitoring schedule or notifications.
+
+## GitHub Actions deployment
+
+The repository includes a manual workflow at `.github/workflows/deploy-zfh-monitor.yml`.
+
+Before using it, add these repository settings:
+
+- **Actions secret** `CLOUDFLARE_API_TOKEN`: a Cloudflare API token restricted to this account and the minimum permissions required to deploy/edit Workers Scripts. Never commit or paste the token into a source file.
+- **Actions variable** `CLOUDFLARE_ACCOUNT_ID`: the Cloudflare account ID for this project.
+
+Then open **GitHub → Actions → Deploy ZFH read-only monitor → Run workflow**, select branch `zfh-monitor-wif-setup`, and tick the confirmation checkbox. The workflow does not run on pushes and will skip unless that checkbox is selected.
+
+The workflow deploys only the Worker named `zfh-monitor` from this directory. The Wrangler configuration explicitly keeps `workers_dev: false`; it does not enable a public workers.dev hostname. Review the Cloudflare token permissions before saving it. Do not use a broad account-wide API token.
