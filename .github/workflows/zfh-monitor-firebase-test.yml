@@ -50,14 +50,11 @@ jobs:
         run: |
           set -eu
           URL="https://zfh-monitor.habeebadekunlesamson.workers.dev/internal/firebase-check"
-          RESULT="$(curl --silent --show-error --request POST "$URL" \
+          HTTP_STATUS="$(curl --silent --show-error --output firebase-result.json --write-out '%{http_code}' --request POST "$URL" \
             --header "Authorization: Bearer $MONITOR_ADMIN_TOKEN" \
             --header "Content-Type: application/json" \
-            --data '{}' \
-            --write-out '\\n%{http_code}')"
-          STATUS="${RESULT##*$'\\n'}"
-          BODY="${RESULT%$'\\n'*}"
-          printf '%s\\n' "$BODY"
-          test "$STATUS" = "200"
-          printf '%s' "$BODY" | jq --exit-status '.firebaseConnected == true' > /dev/null
+            --data '{}')"
+          cat firebase-result.json
+          test "$HTTP_STATUS" = "200"
+          jq --exit-status '.firebaseConnected == true' firebase-result.json > /dev/null
           echo "Read-only Firebase connection test passed."
