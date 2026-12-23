@@ -44,34 +44,20 @@ jobs:
           npx --yes wrangler@latest deploy --config wrangler.jsonc
           printf '%s' "$MONITOR_ADMIN_TOKEN" | npx --yes wrangler@latest secret put MONITOR_ADMIN_TOKEN --config wrangler.jsonc
 
-      - name: Temporarily enable endpoint, test Firebase, and disable endpoint
+      - name: Call protected Firebase diagnostic
         env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
           MONITOR_ADMIN_TOKEN: ${{ secrets.MONITOR_ADMIN_TOKEN }}
         run: |
           set -eu
-          API="https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/workers/scripts/zfh-monitor/subdomain"
           URL="https://zfh-monitor.habeebadekunlesamson.workers.dev/internal/firebase-check"
-          disable_endpoint() {
-            curl --silent --show-error --output /dev/null --request POST "$API" \
-              --header "Authorization: Bearer $CLOUDFLARE_API_TOKEN" \
-              --header "Content-Type: application/json" \
-              --data '{"enabled":false,"previews_enabled":false}' || true
-          }
-          trap disable_endpoint EXIT
-          curl --fail --silent --show-error --request POST "$API" \
-            --header "Authorization: Bearer $CLOUDFLARE_API_TOKEN" \
-            --header "Content-Type: application/json" \
-            --data '{"enabled":true,"previews_enabled":false}' > /dev/null
           RESULT="$(curl --silent --show-error --request POST "$URL" \
             --header "Authorization: Bearer $MONITOR_ADMIN_TOKEN" \
             --header "Content-Type: application/json" \
             --data '{}' \
-            --write-out '\n%{http_code}')"
-          STATUS="${RESULT##*$'\n'}"
-          BODY="${RESULT%$'\n'*}"
-          printf '%s\n' "$BODY"
+            --write-out '\\n%{http_code}')"
+          STATUS="${RESULT##*$'\\n'}"
+          BODY="${RESULT%$'\\n'*}"
+          printf '%s\\n' "$BODY"
           test "$STATUS" = "200"
           printf '%s' "$BODY" | jq --exit-status '.firebaseConnected == true' > /dev/null
           echo "Read-only Firebase connection test passed."
