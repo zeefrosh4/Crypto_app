@@ -47,12 +47,8 @@ export default {
       // the Firestore response body and never returns member data.
       try {
         const response = await env.GCP_READONLY.fetch(
-          "https://firestore.googleapis.com/v1/projects/zeefrosh/databases/(default)/documents:listCollectionIds",
-          {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ pageSize: 1 })
-          }
+          "https://firestore.googleapis.com/v1/projects/zeefrosh/databases/(default)/documents/users?pageSize=1",
+          { method: "GET" }
         );
 
         return Response.json({
