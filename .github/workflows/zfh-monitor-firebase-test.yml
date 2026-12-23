@@ -1,0 +1,77 @@
+name: Temporary ZFH Firebase connection test
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm_test:
+        description: "I confirm a temporary protected Firebase connectivity test for zfh-monitor"
+        required: true
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: zfh-monitor-firebase-test
+  cancel-in-progress: false
+
+jobs:
+  firebase-test:
+    if: ${{ inputs.confirm_test == true }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out main
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Deploy read-only Firestore diagnostic
+        working-directory: zfh-monitor
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          MONITOR_ADMIN_TOKEN: ${{ secrets.MONITOR_ADMIN_TOKEN }}
+        run: |
+          set -eu
+          test -n "$CLOUDFLARE_API_TOKEN"
+          test -n "$CLOUDFLARE_ACCOUNT_ID"
+          test -n "$MONITOR_ADMIN_TOKEN"
+          test "${#MONITOR_ADMIN_TOKEN}" -ge 32
+          npx --yes wrangler@latest deploy --config wrangler.jsonc
+          printf '%s' "$MONITOR_ADMIN_TOKEN" | npx --yes wrangler@latest secret put MONITOR_ADMIN_TOKEN --config wrangler.jsonc
+
+      - name: Temporarily enable endpoint, test Firebase, and disable endpoint
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          MONITOR_ADMIN_TOKEN: ${{ secrets.MONITOR_ADMIN_TOKEN }}
+        run: |
+          set -eu
+          API="https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/workers/scripts/zfh-monitor/subdomain"
+          URL="https://zfh-monitor.habeebadekunlesamson.workers.dev/internal/firebase-check"
+          disable_endpoint() {
+            curl --silent --show-error --output /dev/null --request POST "$API" \
+              --header "Authorization: Bearer $CLOUDFLARE_API_TOKEN" \
+              --header "Content-Type: application/json" \
+              --data '{"enabled":false,"previews_enabled":false}' || true
+          }
+          trap disable_endpoint EXIT
+          curl --fail --silent --show-error --request POST "$API" \
+            --header "Authorization: Bearer $CLOUDFLARE_API_TOKEN" \
+            --header "Content-Type: application/json" \
+            --data '{"enabled":true,"previews_enabled":false}' > /dev/null
+          RESULT="$(curl --silent --show-error --request POST "$URL" \
+            --header "Authorization: Bearer $MONITOR_ADMIN_TOKEN" \
+            --header "Content-Type: application/json" \
+            --data '{}' \
+            --write-out '\n%{http_code}')"
+          STATUS="${RESULT##*$'\n'}"
+          BODY="${RESULT%$'\n'*}"
+          printf '%s\n' "$BODY"
+          test "$STATUS" = "200"
+          printf '%s' "$BODY" | jq --exit-status '.firebaseConnected == true' > /dev/null
+          echo "Read-only Firebase connection test passed."
