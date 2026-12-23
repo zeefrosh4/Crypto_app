@@ -12,6 +12,12 @@ function constantTimeEqual(left, right) {
   return difference === 0;
 }
 
+function safeProviderCode(value) {
+  if (typeof value !== "string") return undefined;
+  const match = value.match(/gcp_[a-z_]+/i);
+  return match ? match[0].toLowerCase() : undefined;
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
@@ -26,7 +32,6 @@ export default {
     }
 
     if (request.method === "POST" && url.pathname === "/internal/firebase-check") {
-      // Fail closed if the admin token has not been configured.
       if (!env.MONITOR_ADMIN_TOKEN) {
         return Response.json({ error: "Monitor authentication is not configured" }, {
           status: 503,
@@ -43,27 +48,56 @@ export default {
         });
       }
 
-      // This diagnostic checks the federated read-only identity. It discards
-      // the Firestore response body and never returns member data.
+      // Read-only diagnostic: never return Firestore documents or response bodies.
       try {
         const response = await env.GCP_READONLY.fetch(
           "https://firestore.googleapis.com/v1/projects/zeefrosh/databases/(default)/documents/users?pageSize=1",
           { method: "GET" }
         );
 
+        let providerCode;
+        if (!response.ok) {
+          // Google API error metadata only; document payloads are never read.
+          try {
+            const errorPayload = await response.json();
+            providerCode = safeProviderCode(errorPayload?.error?.status) ||
+              safeProviderCode(errorPayload?.error?.message);
+          } catch {
+            // Ignore non-JSON error responses.
+          }
+        }
+
+        console.log("zfh-monitor firestore diagnostic", JSON.stringify({
+          stage: "firestore_api",
+          httpStatus: response.status,
+          providerCode: providerCode || null
+        }));
+
         return Response.json({
           service: "zfh-monitor",
           firebaseConnected: response.ok,
-          firestoreHttpStatus: response.status
+          firestoreHttpStatus: response.status,
+          diagnosticStage: "firestore_api",
+          providerCode: providerCode || null
         }, {
           status: response.ok ? 200 : 503,
           headers: JSON_HEADERS
         });
-      } catch {
+      } catch (error) {
+        const providerCode = safeProviderCode(error?.message) ||
+          safeProviderCode(error?.name);
+        console.error("zfh-monitor federation diagnostic", JSON.stringify({
+          stage: "federated_fetch",
+          providerCode: providerCode || null,
+          errorName: typeof error?.name === "string" ? error.name.slice(0, 60) : "Error"
+        }));
+
         return Response.json({
           service: "zfh-monitor",
           firebaseConnected: false,
-          error: "Federated Firestore check failed"
+          diagnosticStage: "federated_fetch",
+          providerCode: providerCode || null,
+          error: "Federated credential request failed"
         }, { status: 503, headers: JSON_HEADERS });
       }
     }
