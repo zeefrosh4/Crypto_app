@@ -8,7 +8,7 @@
     {
       "binding": "GCP_READONLY",
       "provider": "gcp",
-      "workload_identity_provider": "projects/105306614594/locations/global/workloadIdentityPools/workers/providers/cloudflare",
+      "workload_identity_provider": "projects/105306614594/locations/global/workloadIdentityPools/workers/providers/cloudflare-workers-federated",
       "service_account": "zfh-monitor-readonly@zeefrosh.iam.gserviceaccount.com"
     }
   ]
