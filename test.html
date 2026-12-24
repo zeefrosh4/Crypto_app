@@ -18,7 +18,7 @@
 const o=document.getElementById('o'),log=t=>{o.textContent+='\n'+t};
 window.onerror=(m)=>log('SCRIPT ERROR: '+m);
 window.addEventListener('unhandledrejection',e=>log('PROMISE ERROR: '+(e.reason&&e.reason.message||e.reason)));
-firebase.initializeApp({apiKey:"AIzaSyC5ghQTKpMkgQTyhadHom6gKVu3o7_gXgo",authDomain:"zeefrosh.firebaseapp.com",projectId:"zeefrosh",storageBucket:"zeefrosh.firebasestorage.app",messagingSenderId:"105306614594",appId:"1:105306614594:web:81f1ad9aefba96606fb6db"});
+firebase.initializeApp({apiKey:"AIzaSyABXFcZOzQpCgHsZpIRqnUMnO1JS3BxgPo",authDomain:"zfh-mining-test-32782.firebaseapp.com",projectId:"zfh-mining-test-32782",storageBucket:"zfh-mining-test-32782.firebasestorage.app",messagingSenderId:"901901796069",appId:"1:901901796069:web:7d786e9cb381ad818cca0c"});
 const auth=firebase.auth(),db=firebase.firestore(),FV=firebase.firestore.FieldValue;
 log('Ready.');
 async function go(){
