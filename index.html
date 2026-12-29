@@ -185,5 +185,6 @@ function copyRef(){const v=$('refLink').value;(navigator.clipboard?navigator.cli
 async function complain(){const m=$('complaint').value.trim();if(!m)return alert('Write message');try{await db.collection('chats').add({uid:U.uid,email:me.email,from:'user',msg:m.slice(0,500),createdAt:FV.serverTimestamp()});$('complaint').value=''}catch(e){err(e)}}
 function rChat(){const c=[...chats].sort((a,b)=>tms(a.createdAt)-tms(b.createdAt));$('chatBox').innerHTML=c.map(x=>`<div class="chatMsg ${x.from==='admin'?'chatAdmin':''}"><b>${x.from==='admin'?'👑 ADMIN':'You'}:</b> ${esc(x.msg)}</div>`).join('')||"<p class='small'>No message yet.</p>"}
 </script>
+<!-- ZFH preview build trigger -->
 </body>
 </html>
