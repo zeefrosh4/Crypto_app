@@ -57,11 +57,16 @@ service cloud.firestore {
       let a = getAfter(up(u)).data;
       let d = request.resource.data;
       return isOn(b) && d.cur == 'NGN'
-        && d.amt <= b.naira && a.lastWid == wid
+        && d.amt is number && d.amt >= 500 && d.amt <= b.naira
+        && a.lastWid == wid
         && d.detail.keys().hasOnly(['bank','acc','name'])
         && d.detail.keys().hasAll(['bank','acc','name'])
         && d.detail.bank in ['Opay','Palmpay','Moniepoint','First Bank','Access Bank','GTBank']
-        && d.detail.acc is string && d.detail.acc.matches('^[0-9]{10}
+        && d.detail.acc is string && d.detail.acc.size() == 10
+        && d.detail.acc.matches('^[0-9]{10}$')
+        && d.detail.name is string && d.detail.name.size() >= 2 && d.detail.name.size() <= 100
+        && math.abs(a.naira - (b.naira - d.amt)) < 0.001;
+    }
     function taskOk() {
       let t = get(/databases/$(db)/documents/tasks/$(request.resource.data.taskId)).data;
       return t.pay == request.resource.data.pay && t.title == request.resource.data.title
