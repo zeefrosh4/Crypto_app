@@ -19,6 +19,7 @@ service cloud.firestore {
       return before.remaining >= delta
         && math.abs(after.remaining - (before.remaining - delta)) < 0.001
         && math.abs(after.distributed - (before.distributed + delta)) < 0.001
+        && after.initialSupply == before.initialSupply
         && math.abs(after.remaining + after.distributed - before.initialSupply) < 0.001;
     }
     function poolMemberUpdate() {
@@ -28,6 +29,7 @@ service cloud.firestore {
       return si() && isOn(beforeUser) && delta > 0
         && request.resource.data.keys().hasOnly(['initialSupply','remaining','distributed','createdAt','updatedAt'])
         && request.resource.data.initialSupply == resource.data.initialSupply
+        && request.resource.data.createdAt == resource.data.createdAt
         && request.resource.data.remaining < resource.data.remaining
         && request.resource.data.distributed > resource.data.distributed
         && math.abs((resource.data.remaining - request.resource.data.remaining) - delta) < 0.001
