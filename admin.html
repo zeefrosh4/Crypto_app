@@ -76,7 +76,7 @@ auth.onAuthStateChanged(async u=>{un.forEach(f=>f());un=[];if(!u){show(false);re
   const owe=E?(z*E.ngnPer1000/1000):0;$('sum').innerHTML='Members: '+s.size+'<br>ZFH held: '+z.toFixed(2)+' (worth ₦'+owe.toFixed(2)+' if all converted)<br>Naira wallets: ₦'+n.toFixed(2)+'<br><b>Total you could owe: ₦'+(owe+n).toFixed(2)+'</b>'},f));
  un.push(c('tasks').onSnapshot(s=>{$('tasks').innerHTML=s.docs.map(d=>`<div class="task">${esc(d.data().title)} - ₦${Number(d.data().pay)||0}<button class="red" onclick="delTask('${esc(d.id)}')">Delete</button></div>`).join('')||'No task'},f));
  un.push(c('submissions').where('status','==','pending').onSnapshot(s=>{$('subs').innerHTML=s.docs.map(d=>{const x=d.data(),id=esc(d.id);return `<div class="task">${esc(x.email)} - ${esc(x.title)} - ₦${Number(x.pay)||0}<details><summary>View proof</summary>${String(x.proof).startsWith('data:image/')?`<img src="${esc(x.proof)}">`:'No image'}</details><button onclick="approve('${id}')">Approve + Pay</button><button class="red" onclick="reject('${id}')">Reject</button></div>`}).join('')||'None'},f));
- un.push(c('withdrawals').where('status','==','pending').onSnapshot(s=>{$('wds').innerHTML=s.docs.map(d=>{const x=d.data(),id=esc(d.id);return `<div class="task">${esc(x.email)}<br>${esc(x.cur)} ₦${Number(x.amt).toFixed(2)}<br>${Object.keys(x.detail||{}).map(k=>esc(k)+': '+esc(x.detail[k])).join('<br>')}<button onclick="paid('${id}')">Mark Paid</button><button class="red" onclick="refuse('${id}')">Reject + Refund</button></div>`}).join('')||'None'},f));
+ un.push(c('withdrawals').where('status','==','pending').onSnapshot(s=>{$('wds').innerHTML=s.docs.map(d=>{const x=d.data(),id=esc(d.id),detail=x.detail||{};return `<div class="task"><b>${esc(x.email)}</b><br>NGN ₦${Number(x.amt).toFixed(2)}<br>Bank / wallet: ${esc(detail.bank||'Not recorded')}<br>Account: ****${esc(String(detail.acc||'').slice(-4))}<br>Account name: ${esc(detail.name||'Not recorded')}<br><small>Confirm the transfer in your bank app before marking paid.</small><button onclick="paid('${id}')">Confirm Payment + Mark Paid</button><button class="red" onclick="refuse('${id}')">Reject + Refund</button></div>`}).join('')||'None'},f));
  un.push(c('chats').orderBy('createdAt','desc').limit(150).onSnapshot(s=>{const g={};s.docs.forEach(d=>{const x=d.data(EST);(g[x.uid]=g[x.uid]||[]).push(x)});
   $('chat').innerHTML=Object.keys(g).map(u=>{const m=g[u].slice(0,6).reverse();return `<div class="task"><b>${esc(m[0].email)}</b>${m.map(x=>`<div class="chatMsg ${x.from==='admin'?'chatAdmin':''}">${esc(x.msg)}</div>`).join('')}<button onclick="reply('${esc(u)}','${esc(m[0].email)}')">💬 Reply</button></div>`}).join('')||'None'},f));
 });
@@ -113,8 +113,17 @@ async function approve(id){try{await db.runTransaction(async t=>{const r=db.coll
  t.update(r,{status:'approved',proof:''});t.update(db.collection('users').doc(d.uid),{naira:FV.increment(d.pay)});
  if(ref.exists&&!ref.data().paid){t.update(rr,{paid:true});t.update(db.collection('users').doc(ref.data().referrerUid),{naira:FV.increment((cf.exists&&cf.data().refBonus)||0)})}})}catch(e){alert(e.message)}}
 async function reject(id){try{await db.collection('submissions').doc(id).update({status:'rejected',proof:''})}catch(e){alert(e.message)}}
-async function paid(id){try{await db.collection('withdrawals').doc(id).update({status:'paid'})}catch(e){alert(e.message)}}
-async function refuse(id){if(!confirm('Reject and refund this withdrawal?'))return;try{await db.runTransaction(async t=>{const r=db.collection('withdrawals').doc(id),s=await t.get(r);if(!s.exists||s.data().status!=='pending')throw new Error('Already handled');t.update(r,{status:'rejected'});t.update(db.collection('users').doc(s.data().uid),{naira:FV.increment(s.data().amt)})})}catch(e){alert(e.message)}}
+async function paid(id){
+ const reference=prompt('Enter the bank transfer reference / transaction ID. Confirm the payment is already completed.');
+ if(reference===null)return;
+ const ref=reference.trim();if(ref.length<4||ref.length>100)return alert('Enter a valid payment reference (4–100 characters).');
+ if(!confirm('Have you verified this successful transfer in your bank app? Only continue if the money has actually been sent.'))return;
+ try{await db.runTransaction(async tx=>{const r=db.collection('withdrawals').doc(id),s=await tx.get(r);if(!s.exists||s.data().status!=='pending')throw new Error('This request has already been handled.');tx.update(r,{status:'paid',paymentReference:ref,paidAt:FV.serverTimestamp(),paidBy:auth.currentUser.uid})})}catch(e){alert(e.message)}
+}
+async function refuse(id){
+ if(!confirm('Reject this withdrawal and refund the full Naira amount to the member?'))return;
+ try{await db.runTransaction(async tx=>{const r=db.collection('withdrawals').doc(id),s=await tx.get(r);if(!s.exists||s.data().status!=='pending')throw new Error('This request has already been handled.');const d=s.data();tx.update(r,{status:'rejected',rejectedAt:FV.serverTimestamp()});tx.update(db.collection('users').doc(d.uid),{naira:FV.increment(d.amt)})})}catch(e){alert(e.message)}
+}
 async function reply(uid,email){const m=prompt('Reply to '+email+':');if(!m)return;try{await db.collection('chats').add({uid,email,from:'admin',msg:m.slice(0,500),createdAt:FV.serverTimestamp()})}catch(e){alert(e.message)}}
 </script>
 </body>
