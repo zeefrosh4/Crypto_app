@@ -33,6 +33,7 @@ label{font-size:12px;color:#aaa;display:block;margin-top:8px}
 <label>Daily conversion limit per member (ZFH)</label><input id="e_cap" type="number" step="any" value="5000">
 <label>Referral bonus (₦)</label><input id="e_ref" type="number" step="any" value="50">
 <button onclick="saveEco()">Save Economy Settings</button><p class="small" id="eco"></p></div>
+<div class="card"><h3 class="goldText">Community Mining Pool</h3><p class="small">One shared allocation for all members. Initializing creates the pool once; members cannot increase it through mining.</p><label>Initial community allocation (ZFH)</label><input id="poolInitial" type="number" value="1000000000" min="1" step="1"><button id="poolInitBtn" onclick="initializePool()">Initialize 1 Billion ZFH Pool</button><div class="task" id="poolAdminStats">Loading pool status...</div></div>
 <div class="card"><h3 class="goldText">Members</h3><p class="small" id="sum"></p><div id="users"></div></div>
 <div class="card"><h3 class="goldText">Add Task (pays ₦)</h3><input id="nt" placeholder="Task title"><input id="np" type="number" placeholder="Pay ₦ e.g 50"><input id="nl" placeholder="Task link https://..."><button onclick="addTask()">+ Add Task</button><h4>All Tasks</h4><div id="tasks"></div></div>
 <div class="card"><h3 class="goldText">Pending Proofs</h3><div id="subs"></div></div>
@@ -46,7 +47,7 @@ const cfg={apiKey:"AIzaSyC5ghQTKpMkgQTyhadHom6gKVu3o7_gXgo",authDomain:"zeefrosh
 firebase.initializeApp(cfg);
 const auth=firebase.auth(),db=firebase.firestore(),FV=firebase.firestore.FieldValue,$=id=>document.getElementById(id),EST={serverTimestamps:'estimate'};
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let un=[],E=null,usersCache=[],syncing=false;
+let un=[],E=null,POOL=null,usersCache=[],syncing=false;
 const show=v=>{$('login').style.display=v?'none':'block';$('panel').style.display=v?'block':'none';$('out').style.display=v?'block':'none'};
 async function login(){try{await auth.signInWithEmailAndPassword($('email').value.trim().toLowerCase(),$('pass').value)}catch(e){alert('Wrong email or password')}}
 
@@ -54,6 +55,7 @@ auth.onAuthStateChanged(async u=>{un.forEach(f=>f());un=[];if(!u){show(false);re
  try{await db.collection('meta').doc('adminCheck').get()}catch(e){alert('This account is not admin.');auth.signOut();return}
  show(true);const c=n=>db.collection(n),f=e=>console.error(e);
  un.push(c('config').doc('economy').onSnapshot(s=>{if(s.exists){E=s.data();if(!$('e_mine').dataset.set){$('e_mine').dataset.set=1;$('e_mine').value=E.mineRate;$('e_rate').value=E.ngnPer1000;$('e_min').value=E.minConvert;$('e_cap').value=E.dailyCap;$('e_ref').value=E.refBonus}$('eco').innerText='Saved settings are live.'}else $('eco').innerText='Not saved yet. Members cannot mine until you save these settings.'},f));
+ un.push(c('config').doc('miningPool').onSnapshot(s=>{POOL=s.exists?s.data():null;renderPoolAdmin()},f));
  un.push(c('users').limit(300).onSnapshot(s=>{usersCache=s.docs.map(d=>({id:d.id,...d.data()}));let z=0,n=0;$('users').innerHTML=s.docs.map(d=>{const x=d.data();z+=x.zfh||0;n+=x.naira||0;return `<div class="task">${esc(x.email)}<br>ZFH ${Number(x.zfh||0).toFixed(2)} | ₦${Number(x.naira||0).toFixed(2)}<br><b>${x.active?'ACTIVE':'NOT ACTIVE'}</b><button class="${x.active?'red':''}" onclick="setActive('${esc(d.id)}',${!x.active})">${x.active?'Deactivate':'Activate'}</button></div>`}).join('')||'None';
   const owe=E?(z*E.ngnPer1000/1000):0;$('sum').innerHTML='Members: '+s.size+'<br>ZFH held: '+z.toFixed(2)+' (worth ₦'+owe.toFixed(2)+' if all converted)<br>Naira wallets: ₦'+n.toFixed(2)+'<br><b>Total you could owe: ₦'+(owe+n).toFixed(2)+'</b>'},f));
  un.push(c('tasks').onSnapshot(s=>{$('tasks').innerHTML=s.docs.map(d=>`<div class="task">${esc(d.data().title)} - ₦${Number(d.data().pay)||0}<button class="red" onclick="delTask('${esc(d.id)}')">Delete</button></div>`).join('')||'No task'},f));
@@ -84,6 +86,9 @@ async function syncTg(manual){
 }
 setInterval(()=>{if(auth.currentUser&&$('panel').style.display==='block')syncTg(false)},60000);
 
+function renderPoolAdmin(){const b=$('poolInitBtn');if(!POOL){$('poolAdminStats').innerText='Pool not initialized. The member mining pool will remain unavailable until initialized.';b.disabled=false;return}const total=Number(POOL.initialSupply)||0,distributed=Number(POOL.distributed)||0,remaining=Number(POOL.remaining)||0,used=total?distributed/total*100:0;$('poolAdminStats').innerHTML='Initial allocation: '+fmtPool(total)+' ZFH<br>Distributed: '+fmtPool(distributed)+' ZFH<br>Remaining: '+fmtPool(remaining)+' ZFH<br>Pool usage: '+used.toFixed(2)+'%<br>Status: <b>'+(remaining>0?'ACTIVE':'EXHAUSTED')+'</b>';$('poolInitial').disabled=true;b.disabled=true;b.innerText='Pool Already Initialized'}
+function fmtPool(n){return Number(n||0).toLocaleString(undefined,{maximumFractionDigits:2})}
+async function initializePool(){if(POOL)return alert('The community pool already exists.');const total=Number($('poolInitial').value);if(!Number.isSafeInteger(total)||total!==1000000000)return alert('For this launch, enter exactly 1,000,000,000 ZFH.');if(!confirm('Initialize the shared community mining pool with 1,000,000,000 ZFH? This does not change existing member balances.'))return;try{await db.collection('config').doc('miningPool').create({initialSupply:total,remaining:total,distributed:0,createdAt:FV.serverTimestamp(),updatedAt:FV.serverTimestamp()});alert('Community mining pool initialized.')}catch(e){alert(e.message)}}
 async function saveEco(){const v=i=>+$(i).value,o={mineRate:v('e_mine'),ngnPer1000:v('e_rate'),minConvert:v('e_min'),dailyCap:v('e_cap'),refBonus:v('e_ref')};if(Object.values(o).some(x=>!(x>=0))||!(o.mineRate>0)||!(o.ngnPer1000>0))return alert('Fill all numbers correctly');try{await db.collection('config').doc('economy').set(o);alert('Saved!')}catch(e){alert(e.message)}}
 async function setActive(id,v){try{await db.collection('users').doc(id).update({active:v})}catch(e){alert(e.message)}}
 async function addTask(){const title=$('nt').value.trim(),pay=+$('np').value,link=$('nl').value.trim();if(!title||!(pay>0)||!/^https?:\/\//i.test(link))return alert('Fill all. Link must start with https://');try{await db.collection('tasks').add({title,pay,link,createdAt:FV.serverTimestamp()});['nt','np','nl'].forEach(i=>$(i).value='')}catch(e){alert(e.message)}}
