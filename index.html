@@ -100,7 +100,7 @@ nav button.on{color:var(--mint)}
 <div class="wallet-balance-grid"><div class="wallet-balance"><span>Available ZFH</span><strong><svg class="zfh-coin-mark" viewBox="0 0 32 32" role="img" aria-label="ZFH coin"><circle cx="16" cy="16" r="14" fill="#0b8b67" stroke="#9affcf" stroke-width="2"/><path d="M9 10h14L10 22h13" fill="none" stroke="#eafff4" stroke-width="3" stroke-linecap="square" stroke-linejoin="round"/></svg> <b id="wZ">0</b></strong></div><div class="wallet-balance"><span>Available Naira</span><strong>₦<b id="wN">0.00</b></strong></div></div>
 <div class="wallet-note">Mining rewards are shown in ZFH. Convert eligible ZFH to naira before requesting a cash withdrawal.</div></div>
 <div class="card"><h3 class="wallet-section-title"><span class="wallet-icon">⇄</span> Conversion Center</h3><p class="small">Convert your available ZFH rewards into naira.</p><p class="small" id="cInfo"></p><input id="cAmt" type="number" min="0" placeholder="Enter ZFH amount to convert" oninput="cPrev()"><p class="small">Estimated naira: <b class="goldText">₦<span id="cOut">0.00</span></b></p><button onclick="convert()">Convert ZFH to Naira</button><div class="wallet-note">Conversion is subject to the minimum amount and daily limit shown above.</div></div>
-<div class="card"><h3 class="wallet-section-title"><span class="wallet-icon">↗</span> Withdraw Naira or USDT</h3><p class="small">Request a withdrawal from your available naira balance. Minimum withdrawal: ₦500.</p><select id="wCur" onchange="toggleW()"><option value="NGN">Naira - Nigerian bank / Opay</option><option value="USDT">USDT - Crypto wallet</option></select><input id="wAmt" type="number" min="0" placeholder="Withdrawal amount"><div id="wNaira"><select id="wBank"><option>Opay</option><option>Palmpay</option><option>Moniepoint</option><option>First Bank</option><option>Access Bank</option><option>GTBank</option></select><input id="wAcc" inputmode="numeric" placeholder="10-digit account number"><input id="wName" placeholder="Account name"></div><div id="wCrypto" style="display:none"><input id="wWallet" placeholder="USDT wallet address"><select id="wNetwork"><option value="">Select network</option><option value="BSC (BEP20)">BSC (BEP20)</option><option value="Ethereum (ERC20)">Ethereum (ERC20)</option></select></div><button onclick="withdraw()">Submit Withdrawal Request</button><div class="wallet-note">A submitted request is not a completed payment. Check its status in Withdrawal History below.</div></div>
+<div class="card"><h3 class="wallet-section-title"><span class="wallet-icon">↗</span> Withdraw Naira</h3><p class="small">Request a bank or mobile-money withdrawal from your available naira balance. Minimum withdrawal: ₦500.</p><input id="wAmt" type="number" min="500" step="0.01" inputmode="decimal" placeholder="Naira withdrawal amount"><select id="wBank"><option>Opay</option><option>Palmpay</option><option>Moniepoint</option><option>First Bank</option><option>Access Bank</option><option>GTBank</option></select><input id="wAcc" inputmode="numeric" maxlength="10" placeholder="10-digit account number"><input id="wName" maxlength="100" placeholder="Account name"><button onclick="withdraw()">Submit Naira Withdrawal Request</button><div class="wallet-note">Only Naira withdrawals are available for now. A request is not a completed payment; check its status in Withdrawal History below.</div></div>
 <div class="card"><h3 class="wallet-section-title"><span class="wallet-icon">▤</span> Withdrawal History</h3><p class="small">Track your previous withdrawal requests and their status.</p><div id="history"><p class="small">Loading withdrawal history...</p></div></div>
 </div>
 
@@ -118,7 +118,7 @@ const WORKER='https://zeefrosh-telegram-verifier.habeebadekunlesamson.workers.de
 const cfg={apiKey:"AIzaSyC5ghQTKpMkgQTyhadHom6gKVu3o7_gXgo",authDomain:"zeefrosh.firebaseapp.com",projectId:"zeefrosh",storageBucket:"zeefrosh.firebasestorage.app",messagingSenderId:"105306614594",appId:"1:105306614594:web:81f1ad9aefba96606fb6db"};
 firebase.initializeApp(cfg);
 const auth=firebase.auth(),db=firebase.firestore(),FV=firebase.firestore.FieldValue,$=id=>document.getElementById(id);
-const RATE=1000,MINW=500,DAY=86400000,EST={serverTimestamps:'estimate'};
+const MINW=500,DAY=86400000,EST={serverTimestamps:'estimate'};
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const tms=t=>t&&t.toMillis?t.toMillis():0,fmt=n=>Number(n||0).toLocaleString(undefined,{maximumFractionDigits:2});
 let U=null,me=null,CF={mineRate:0,ngnPer1000:1,minConvert:5000,dailyCap:5000,refBonus:50,ok:false},miningPool=null,tasks=[],subs={},wds=[],chats=[],refs=[],ui={},un=[],signing=false;
@@ -185,15 +185,31 @@ function pick(id,i){ui[id].file=i.files[0];rTasks()}
 function shrink(f){return new Promise((ok,no)=>{const i=new Image();i.onload=()=>{const k=Math.min(1,900/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=i.width*k;c.height=i.height*k;c.getContext('2d').drawImage(i,0,0,c.width,c.height);let q=.7,o=c.toDataURL('image/jpeg',q);while(o.length>450000&&q>.3){q-=.1;o=c.toDataURL('image/jpeg',q)}ok(o)};i.onerror=()=>no(new Error('Cannot read that image'));i.src=URL.createObjectURL(f)})}
 async function submitProof(id){const f=ui[id]&&ui[id].file;if(!f)return alert('Upload screenshot');const t=tasks.find(x=>x.id===id);if(!t||t.active===false)return alert('This task is no longer active.');try{const proof=await shrink(f),r=db.collection('submissions').doc(U.uid+'_'+id);if(subs[id]&&subs[id].status==='rejected')await r.update({proof,status:'pending',createdAt:FV.serverTimestamp()});else await r.set({uid:U.uid,email:me.email,taskId:id,title:t.title,pay:t.pay,proof,status:'pending',createdAt:FV.serverTimestamp()});delete ui[id];alert('Proof sent!')}catch(e){err(e)}}
 
-function toggleW(){const c=$('wCur').value;$('wNaira').style.display=c==='NGN'?'block':'none';$('wCrypto').style.display=c==='NGN'?'none':'block'}
-async function withdraw(){const cur=$('wCur').value;let a=+$('wAmt').value,d;if(!(a>0))return alert('Put amount');if(!me.active)return alert('Activate your account first');
- if(cur==='NGN'){d={bank:$('wBank').value,acc:$('wAcc').value.trim(),name:$('wName').value.trim()};if(!/^\d{10}$/.test(d.acc)||!d.name)return alert('Put correct 10-digit account number and name')}
- else{d={wallet:$('wWallet').value.trim(),network:$('wNetwork').value.trim()};if(!d.wallet||!d.network)return alert('Put wallet address and network');a*=RATE}
- a=Math.round(a*100)/100;if(a<MINW)return alert('Minimum withdraw na ₦'+MINW);if(a>me.naira)return alert('Naira balance no reach');
- try{const id='W'+Date.now()+U.uid.slice(0,5),b=db.batch();
-  b.set(db.collection('withdrawals').doc(id),{uid:U.uid,email:me.email,amt:a,cur,detail:d,status:'pending',createdAt:FV.serverTimestamp()});
-  b.update(db.collection('users').doc(U.uid),{naira:FV.increment(-a),lastWid:id});await b.commit();$('wAmt').value='';alert('Withdraw request sent!')}catch(e){err(e)}}
-function rWd(){const w=[...wds].sort((a,b)=>tms(b.createdAt)-tms(a.createdAt));$('history').innerHTML=w.map(x=>{const st=String(x.status||'pending').toLowerCase();const amt=Number(x.amt||0);const cur=String(x.cur||'NGN').toUpperCase();const when=x.createdAt&&x.createdAt.toDate?x.createdAt.toDate().toLocaleString():'';return `<div class="wallet-history-row"><div><b>${cur==='USDT'?'USDT':'₦'}${amt.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2})}</b><small>${esc(when||'Date unavailable')}</small></div><span class="wallet-status">${esc(st)}</span></div>`}).join('')||"<p class='small'>No withdrawal requests yet.</p>"}
+async function withdraw(){
+ if(!U||!me)return alert('Please sign in again.');
+ if(!me.active)return alert('Activate your account first.');
+ const amount=Number($('wAmt').value),bank=$('wBank').value,acc=$('wAcc').value.trim(),name=$('wName').value.trim();
+ if(!Number.isFinite(amount)||amount<MINW)return alert('Minimum withdrawal is ₦'+MINW+'.');
+ if(!/^\d{10}$/.test(acc))return alert('Enter a valid 10-digit account number.');
+ if(name.length<2||name.length>100)return alert('Enter the account holder name.');
+ if(!['Opay','Palmpay','Moniepoint','First Bank','Access Bank','GTBank'].includes(bank))return alert('Select a supported bank or wallet.');
+ const a=Math.round(amount*100)/100;
+ if(!confirm('Submit a Naira withdrawal request for ₦'+a.toFixed(2)+' to '+bank+' account ending '+acc.slice(-4)+'?'))return;
+ try{
+  const userRef=db.collection('users').doc(U.uid),id='W'+Date.now()+U.uid.slice(0,5),wdRef=db.collection('withdrawals').doc(id);
+  await db.runTransaction(async tx=>{
+   const snap=await tx.get(userRef);if(!snap.exists)throw new Error('Wallet account not found.');
+   const latest=snap.data(),balance=Number(latest.naira)||0;
+   if(latest.active!==true)throw new Error('Activate your account first.');
+   if(a>balance)throw new Error('Insufficient available Naira balance.');
+   tx.set(wdRef,{uid:U.uid,email:U.email.toLowerCase(),amt:a,cur:'NGN',detail:{bank,acc,name},status:'pending',createdAt:FV.serverTimestamp()});
+   tx.update(userRef,{naira:FV.increment(-a),lastWid:id});
+  });
+  $('wAmt').value='';$('wAcc').value='';$('wName').value='';
+  alert('Naira withdrawal request submitted. It is pending admin review; no payment has been made yet.');
+ }catch(e){err(e)}
+}
+function rWd(){const w=[...wds].sort((a,b)=>tms(b.createdAt)-tms(a.createdAt));$('history').innerHTML=w.map(x=>{const st=String(x.status||'pending').toLowerCase();const amt=Number(x.amt||0);const when=x.createdAt&&x.createdAt.toDate?x.createdAt.toDate().toLocaleString():'';return `<div class="wallet-history-row"><div><b>₦${amt.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2})}</b><small>${esc(when||'Date unavailable')}</small></div><span class="wallet-status">${esc(st)}</span></div>`}).join('')||"<p class='small'>No withdrawal requests yet.</p>"}
 
 function rTeam(){$('rN').innerText=refs.length;$('rE').innerText=refs.filter(r=>r.paid).length*(CF.refBonus||0)}
 function copyRef(){const v=$('refLink').value;(navigator.clipboard?navigator.clipboard.writeText(v):Promise.reject()).then(()=>alert('Link copied!')).catch(()=>{$('refLink').select();alert('Press and hold the link to copy')})}
