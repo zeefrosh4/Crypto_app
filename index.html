@@ -209,7 +209,7 @@ async function withdraw(){
   alert('Naira withdrawal request submitted. It is pending admin review; no payment has been made yet.');
  }catch(e){err(e)}
 }
-function rWd(){const w=[...wds].sort((a,b)=>tms(b.createdAt)-tms(a.createdAt));$('history').innerHTML=w.map(x=>{const st=String(x.status||'pending').toLowerCase();const amt=Number(x.amt||0);const when=x.createdAt&&x.createdAt.toDate?x.createdAt.toDate().toLocaleString():'';return `<div class="wallet-history-row"><div><b>₦${amt.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2})}</b><small>${esc(when||'Date unavailable')}</small></div><span class="wallet-status">${esc(st)}</span></div>`}).join('')||"<p class='small'>No withdrawal requests yet.</p>"}
+function rWd(){const w=[...wds].sort((a,b)=>tms(b.createdAt)-tms(a.createdAt));$('history').innerHTML=w.map(x=>{const st=String(x.status||'pending').toLowerCase();const amt=Number(x.amt||0);const cur=String(x.cur||'NGN').toUpperCase();const when=x.createdAt&&x.createdAt.toDate?x.createdAt.toDate().toLocaleString():'';return `<div class="wallet-history-row"><div><b>${cur==='USDT'?'Legacy USDT ':'₦'}${amt.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2})}</b><small>${esc(when||'Date unavailable')}</small></div><span class="wallet-status">${esc(st)}</span></div>`}).join('')||"<p class='small'>No withdrawal requests yet.</p>"}
 
 function rTeam(){$('rN').innerText=refs.length;$('rE').innerText=refs.filter(r=>r.paid).length*(CF.refBonus||0)}
 function copyRef(){const v=$('refLink').value;(navigator.clipboard?navigator.clipboard.writeText(v):Promise.reject()).then(()=>alert('Link copied!')).catch(()=>{$('refLink').select();alert('Press and hold the link to copy')})}
