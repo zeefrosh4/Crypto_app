@@ -1,0 +1,183 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{db}/documents {
+
+    function si() { return request.auth != null; }
+    function admin() { return si() && (request.auth.uid == 'AzOcJongD7ZNNS8EMuKXFNI8XzJ2' || request.auth.uid == '0wnITF8lKjT31FaKYA4TmKTr9w02'); }
+    function em() { return request.auth.token.email.lower(); }
+    function up(u) { return /databases/$(db)/documents/users/$(u); }
+    function cfg() { return get(/databases/$(db)/documents/config/economy).data; }
+    function ch() { return request.resource.data.diff(resource.data).affectedKeys(); }
+    function isOn(d) { return d.get('active', false) == true; }
+    function mineMs() {
+      let t = request.time.toMillis() - resource.data.mineStart.toMillis();
+      return t > 86400000 ? 86400000 : t;
+    }
+    function poolCreditOk(delta) {
+      let before = get(/databases/$(db)/documents/config/miningPool).data;
+      let after = getAfter(/databases/$(db)/documents/config/miningPool).data;
+      return before.remaining >= delta
+        && math.abs(after.remaining - (before.remaining - delta)) < 0.001
+        && math.abs(after.distributed - (before.distributed + delta)) < 0.001
+        && after.initialSupply == before.initialSupply
+        && math.abs(after.remaining + after.distributed - before.initialSupply) < 0.001;
+    }
+    function poolMemberUpdate() {
+      let beforeUser = get(up(request.auth.uid)).data;
+      let afterUser = getAfter(up(request.auth.uid)).data;
+      let delta = afterUser.zfh - beforeUser.zfh;
+      return si() && isOn(beforeUser) && delta > 0
+        && request.resource.data.keys().hasOnly(['initialSupply','remaining','distributed','createdAt','updatedAt'])
+        && request.resource.data.initialSupply == resource.data.initialSupply
+        && request.resource.data.createdAt == resource.data.createdAt
+        && request.resource.data.remaining < resource.data.remaining
+        && request.resource.data.distributed > resource.data.distributed
+        && math.abs((resource.data.remaining - request.resource.data.remaining) - delta) < 0.001
+        && math.abs((request.resource.data.distributed - resource.data.distributed) - delta) < 0.001
+        && math.abs(request.resource.data.remaining + request.resource.data.distributed - resource.data.initialSupply) < 0.001
+        && request.resource.data.updatedAt == request.time;
+    }
+    function convOk() {
+      let r = resource.data;
+      let n = request.resource.data;
+      let c = cfg();
+      let z = r.zfh - n.zfh;
+      let t = request.time.toMillis();
+      let used = r.get('convDay', -1) == n.convDay ? r.get('convToday', 0) : 0;
+      return z >= c.minConvert - 0.001 && n.zfh >= 0
+        && n.naira >= r.naira
+        && (n.naira - r.naira) * 1000 <= z * c.ngnPer1000 + 1
+        && n.convDay * 86400000 <= t && t < (n.convDay + 1) * 86400000
+        && math.abs(n.convToday - (used + z)) < 0.001
+        && n.convToday <= c.dailyCap + 0.001;
+    }
+    function proofOk(p) { return p is string && p.size() > 100 && p.size() < 600000; }
+    function wdOk(wid, u) {
+      let b = get(up(u)).data;
+      let a = getAfter(up(u)).data;
+      let d = request.resource.data;
+      return isOn(b) && d.amt <= b.naira && a.lastWid == wid
+        && math.abs(a.naira - (b.naira - d.amt)) < 0.001;
+    }
+    function taskOk() {
+      let t = get(/databases/$(db)/documents/tasks/$(request.resource.data.taskId)).data;
+      return t.pay == request.resource.data.pay && t.title == request.resource.data.title
+        && isOn(get(up(request.auth.uid)).data);
+    }
+
+    match /meta/{d} { allow read: if admin(); allow write: if false; }
+    match /config/{d} { allow read: if si(); allow write: if admin(); }
+    match /config/miningPool {
+      allow read: if si();
+      allow create: if admin()
+        && request.resource.data.keys().hasOnly(['initialSupply','remaining','distributed','createdAt','updatedAt'])
+        && request.resource.data.initialSupply == 1000000000
+        && request.resource.data.remaining == request.resource.data.initialSupply
+        && request.resource.data.distributed == 0
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.updatedAt == request.time;
+      allow update: if admin() || poolMemberUpdate();
+      allow delete: if false;
+    }
+
+    match /users/{uid} {
+      allow read: if si() && (request.auth.uid == uid || admin());
+      allow create: if si() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['email','zfh','naira','mineStart','createdAt'])
+        && request.resource.data.keys().hasAll(['email','zfh','naira','mineStart','createdAt'])
+        && request.resource.data.zfh == 0 && request.resource.data.naira == 0
+        && request.resource.data.mineStart == null
+        && request.resource.data.email.lower() == em()
+        && request.resource.data.createdAt == request.time;
+      allow update: if admin() || (si() && request.auth.uid == uid && isOn(resource.data) && (
+          (ch().hasOnly(['mineStart'])
+            && resource.data.mineStart == null
+            && request.resource.data.mineStart == request.time)
+          || (ch().hasOnly(['zfh','mineStart'])
+            && resource.data.mineStart != null
+            && (request.resource.data.mineStart == null || request.resource.data.mineStart == request.time)
+            && request.resource.data.zfh >= resource.data.zfh
+            && (request.resource.data.zfh - resource.data.zfh) * 1000 <= (mineMs() + 20000) * cfg().mineRate
+            && (request.resource.data.zfh == resource.data.zfh
+                || poolCreditOk(request.resource.data.zfh - resource.data.zfh)))
+          || (ch().hasOnly(['zfh','naira','convDay','convToday']) && convOk())
+          || (ch().hasOnly(['naira','lastWid'])
+            && request.resource.data.naira >= 0
+            && request.resource.data.naira < resource.data.naira
+            && getAfter(/databases/$(db)/documents/withdrawals/$(request.resource.data.lastWid)).data.uid == uid
+            && math.abs(getAfter(/databases/$(db)/documents/withdrawals/$(request.resource.data.lastWid)).data.amt
+                 - (resource.data.naira - request.resource.data.naira)) < 0.001)
+        ));
+      allow delete: if false;
+    }
+
+    match /tasks/{t} { allow read: if si(); allow write: if admin(); }
+
+    match /submissions/{sid} {
+      allow read: if si() && (resource.data.uid == request.auth.uid || admin());
+      allow create: if si()
+        && request.resource.data.keys().hasOnly(['uid','email','taskId','title','pay','proof','status','createdAt'])
+        && request.resource.data.keys().hasAll(['uid','email','taskId','title','pay','proof','status','createdAt'])
+        && request.resource.data.uid == request.auth.uid
+        && sid == request.auth.uid + '_' + request.resource.data.taskId
+        && request.resource.data.email.lower() == em()
+        && request.resource.data.status == 'pending'
+        && proofOk(request.resource.data.proof)
+        && request.resource.data.createdAt == request.time
+        && taskOk();
+      allow update: if admin() || (si() && resource.data.uid == request.auth.uid
+        && resource.data.status == 'rejected'
+        && ch().hasOnly(['proof','status','createdAt'])
+        && request.resource.data.status == 'pending'
+        && proofOk(request.resource.data.proof)
+        && request.resource.data.createdAt == request.time);
+      allow delete: if admin();
+    }
+
+    match /withdrawals/{wid} {
+      allow read: if si() && (resource.data.uid == request.auth.uid || admin());
+      allow create: if si()
+        && request.resource.data.keys().hasOnly(['uid','email','amt','cur','detail','status','createdAt'])
+        && request.resource.data.keys().hasAll(['uid','email','amt','cur','detail','status','createdAt'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.email.lower() == em()
+        && request.resource.data.status == 'pending'
+        && request.resource.data.cur in ['NGN','USDT','USD']
+        && request.resource.data.amt is number
+        && request.resource.data.amt >= 500
+        && request.resource.data.detail is map
+        && request.resource.data.createdAt == request.time
+        && wdOk(wid, request.auth.uid);
+      allow update: if admin();
+      allow delete: if false;
+    }
+
+    match /referrals/{n} {
+      allow read: if si() && (resource.data.referrerUid == request.auth.uid || admin());
+      allow create: if si() && n == request.auth.uid
+        && request.resource.data.keys().hasOnly(['referrerUid','label','paid','createdAt'])
+        && request.resource.data.keys().hasAll(['referrerUid','label','paid','createdAt'])
+        && request.resource.data.referrerUid != request.auth.uid
+        && exists(up(request.resource.data.referrerUid))
+        && request.resource.data.paid == false
+        && request.resource.data.createdAt == request.time;
+      allow update: if admin();
+      allow delete: if false;
+    }
+
+    match /chats/{c} {
+      allow read: if si() && (resource.data.uid == request.auth.uid || admin());
+      allow create: if si()
+        && request.resource.data.keys().hasOnly(['uid','email','from','msg','createdAt'])
+        && request.resource.data.keys().hasAll(['uid','email','from','msg','createdAt'])
+        && request.resource.data.msg is string
+        && request.resource.data.msg.size() > 0 && request.resource.data.msg.size() <= 500
+        && request.resource.data.createdAt == request.time
+        && ((request.resource.data.from == 'user' && request.resource.data.uid == request.auth.uid
+              && request.resource.data.email.lower() == em())
+            || (admin() && request.resource.data.from == 'admin'));
+      allow update: if false;
+      allow delete: if admin();
+    }
+  }
+}
