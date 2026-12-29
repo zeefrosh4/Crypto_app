@@ -88,7 +88,7 @@ auth.onAuthStateChanged(u=>{if(signing)return;u?start(u):stop()});
 
 function start(u){if(U&&U.uid===u.uid)return;U=u;const c=n=>db.collection(n),f=()=>{};
  un.push(c('config').doc('economy').onSnapshot(s=>{if(s.exists)CF={...CF,...s.data(),ok:true};if(me){mineUI();bal()}},f));
- un.push(c('config').doc('miningPool').onSnapshot(s=>{miningPool=s.exists?s.data():null;poolUI();mineUI()},f));
+ un.push(c('config').doc('miningPool').onSnapshot(s=>{miningPool=s.exists?s.data():null;poolUI();if(me)mineUI()},f));
  un.push(c('users').doc(u.uid).onSnapshot(s=>{if(!s.exists){if(!s.metadata.fromCache&&!signing)c('users').doc(u.uid).set({email:u.email.toLowerCase(),zfh:0,naira:0,mineStart:null,createdAt:FV.serverTimestamp()}).catch(f);return}
   const first=!me;me=s.data(EST);if(first){$('auth').style.display='none';$('app').style.display='block';$('pEmail').innerText=me.email;$('refLink').value=location.origin+location.pathname+'?ref='+u.uid;back()}mineUI();bal();rTasks()},f));
  un.push(c('tasks').onSnapshot(s=>{tasks=s.docs.map(d=>({...d.data(),id:d.id}));rTasks()},f));
