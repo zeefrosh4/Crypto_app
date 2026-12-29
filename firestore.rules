@@ -199,12 +199,4 @@ service cloud.firestore {
       allow delete: if admin();
     }
   }
-})
-        && d.detail.name is string && d.detail.name.size() >= 2 && d.detail.name.size() <= 100
-        && math.abs(a.naira - (b.naira - d.amt)) < 0.001;
-    }
-    function taskOk() {
-      let t = get(/databases/$(db)/documents/tasks/$(request.resource.data.taskId)).data;
-      return t.pay == request.resource.data.pay && t.title == request.resource.data.title
-        && isOn(get(up(request.auth.uid)).data);
-    }
+}
