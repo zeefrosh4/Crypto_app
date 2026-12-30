@@ -180,7 +180,7 @@ nav button:hover{box-shadow:none}
 
 /* MEMBER DASHBOARD POLISH — visual layer only */
 #page-home .dashboard-heading{padding-top:30px;padding-bottom:16px}
-#page-home .dashboard-heading:after{content:"YOUR MINING SPACE";display:inline-flex;align-items:center;margin-top:13px;padding:6px 10px;border:1px solid #19d99538;border-radius:30px;background:#0d302b;color:#a8ffd8;font-size:9px;font-weight:850;letter-spacing:1.5px}
+#page-home .dashboard-heading:after{content:none}
 #page-home>.card:not(#poolCard){padding:24px 20px 20px;text-align:center;border-radius:26px;background:radial-gradient(ellipse at 50% 0%,rgba(31,133,98,.27),transparent 52%),linear-gradient(155deg,#102d3d,#081a2a 78%);border:1px solid #19d99555;box-shadow:0 22px 54px #0005,inset 0 1px #ffffff12}
 #page-home>.card:not(#poolCard)>p:first-child{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:8px;color:#b9d8d1}
 #page-home>.card:not(#poolCard) .coin{width:clamp(138px,42vw,166px);height:clamp(138px,42vw,166px);margin:22px auto 17px;font-size:clamp(27px,7vw,35px);border-width:5px}
@@ -215,6 +215,11 @@ nav button:hover{box-shadow:none}
  #poolCard .stat b{font-size:16px}
 }
 
+
+/* MEMBER DASHBOARD HEADER — clean, premium and free of instructional copy */
+#page-home .dashboard-heading{position:relative;margin:10px 0 14px;padding:24px 20px 22px;border:1px solid rgba(25,217,149,.22);border-radius:22px;background:radial-gradient(ellipse at 100% 0%,rgba(25,217,149,.13),transparent 48%),linear-gradient(145deg,#102a3a,#091a29);box-shadow:0 14px 34px rgba(0,0,0,.22)}
+#page-home .dashboard-heading .eyebrow{display:inline-flex;align-items:center;margin:0 0 12px;padding:6px 9px;border:1px solid rgba(25,217,149,.25);border-radius:7px;background:rgba(25,217,149,.08);color:#8df2c4;font-size:9px;font-weight:850;letter-spacing:2px}
+#page-home .dashboard-heading h1{font-size:clamp(25px,5.5vw,34px);font-weight:850;letter-spacing:-1.1px;line-height:1.15;color:#f0fff7;margin:0}
 </style>
 <script data-cfasync="false" src="https://bauval.org/14/5acf5ef5add7726e3d6b769a4dc7e1c8"></script>
 </head>
@@ -224,7 +229,7 @@ nav button:hover{box-shadow:none}
 <div id="auth" class="card"><h2 class="goldText">Welcome to ZFH Mining Network</h2><p class="small">Mine ZFH, do tasks, invite friends and convert to naira.</p><input id="email" type="email" placeholder="Email"><input id="pass" type="password" placeholder="Password (min 6)"><button onclick="login()">Login</button><button class="dark" onclick="register()">Create Account</button><p class="small"><a href="#" onclick="reset();return false" style="color:#FFD700">Forgot password?</a></p></div>
 
 <div id="app" style="display:none">
-<div id="page-home" class="page on"><div class="dashboard-heading"><p class="eyebrow">MEMBER DASHBOARD</p><h1 id="welcomeName">Welcome to ZFH</h1><p>Your mining activity and community pool at a glance.</p></div>
+<div id="page-home" class="page on"><div class="dashboard-heading"><p class="eyebrow">DASHBOARD</p><h1 id="welcomeName">Welcome back</h1></div>
 <div class="card" style="text-align:center"><p class="small">YOUR ZFH BALANCE <span id="stTxt"></span><span id="mineTgStatus" class="tgBadge">Telegram: checking</span></p><div id="coin" class="coin"><span id="zBig">0.00</span><small>ZFH</small></div><p class="small">≈ ₦<span id="zVal">0.00</span> at today's rate</p><button id="mineBtn" onclick="toggleMine()">▶ START MINING</button>
 <div class="grid"><div class="stat">Mining speed<b id="rTxt">0 ZFH/sec</b></div><div class="stat">Rate<b id="cTxt">-</b></div></div>
 <div class="grid"><button class="dark" onclick="showPage('tasks')">📋 Tasks</button><button class="dark" onclick="showPage('wallet')">💱 Convert</button></div></div>
