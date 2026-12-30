@@ -152,11 +152,11 @@ firebase.initializeApp(cfg);
 const auth=firebase.auth(),db=firebase.firestore(),FV=firebase.firestore.FieldValue,$=id=>document.getElementById(id),EST={serverTimestamps:'estimate'};
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let un=[],E=null,POOL=null,usersCache=[],syncing=false;
-const show=v=>{$('login').style.display=v?'none':'block';$('panel').style.display=v?'block':'none';$('out').style.display=v?'block':'none'};
+const show=v=>{$('login').style.display=v?'none':'block';$('panel').style.display=v?'block':'none';$('out').style.display=v?'block':'none';if(v)activateSection('overview')};
 
 function activateSection(name){
  const labels={overview:'Overview',members:'Members',pool:'Mining pool',economy:'Economy settings',tasks:'Task management',proofs:'Pending proofs',withdrawals:'Pending withdrawals',support:'Support inbox',telegram:'Telegram activation'};
- document.querySelectorAll('#panel>.card[data-section]').forEach(card=>{card.hidden=name!=='overview'&&card.dataset.section!==name});
+ document.querySelectorAll('#panel>.card[data-section]').forEach(card=>{card.hidden=name==='overview'||card.dataset.section!==name});
  document.querySelectorAll('.admin-nav .nav-btn').forEach(btn=>btn.classList.toggle('active',btn.dataset.target===name));
  $('sectionHeading').querySelector('h2').innerText=labels[name]||'Overview';
  $('sectionHeading').querySelector('p').innerText=name==='overview'?'Live figures update from your existing Firebase records.':'Manage '+(labels[name]||'network operations').toLowerCase()+' using your existing admin controls.';
