@@ -96,6 +96,28 @@ img{max-width:100%;border-radius:12px;margin-top:8px}
  .card{padding:16px;border-radius:18px}
 }
 
+
+/* Structured admin workspace */
+.admin-welcome{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:22px 4px 8px}
+.admin-welcome h1{margin:7px 0 5px;font-size:clamp(24px,4vw,34px);letter-spacing:-1.1px}
+.admin-welcome p,.section-heading p{margin:0;color:var(--muted);font-size:13px;line-height:1.6}
+.eyebrow{color:var(--emerald);font-size:9px;font-weight:900;letter-spacing:2.2px}
+.live-pill{display:flex;align-items:center;gap:8px;padding:9px 12px;border:1px solid var(--line2);border-radius:99px;background:#0b302c;color:#c9ffe3;font-size:10px;font-weight:800;white-space:nowrap}
+.live-pill i{width:7px;height:7px;border-radius:50%;background:var(--emerald);box-shadow:0 0 12px var(--emerald)}
+.overview-grid{grid-column:1/-1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.metric{min-width:0;padding:17px;border:1px solid var(--line);border-radius:18px;background:linear-gradient(145deg,#102b3a,#091d2c);box-shadow:var(--shadow)}
+.metric span,.metric small{display:block;color:var(--muted);font-size:11px}
+.metric strong{display:block;margin:9px 0 5px;color:#eafff4;font-size:clamp(20px,3vw,27px);letter-spacing:-.8px;overflow-wrap:anywhere}
+.admin-nav{grid-column:1/-1;display:flex;gap:7px;overflow-x:auto;padding:5px 0 12px;scrollbar-width:thin;border-bottom:1px solid var(--line)}
+.admin-nav .nav-btn{width:auto;flex:none;min-height:38px;margin:0;padding:9px 13px;border:1px solid var(--line);border-radius:11px;background:#0b2030;color:#a9c1cc;box-shadow:none;font-size:11px}
+.admin-nav .nav-btn.active{border-color:var(--line2);background:#0d3a32;color:#d9ffeb}
+.section-heading{grid-column:1/-1;padding:7px 3px 2px}
+.section-heading h2{margin:5px 0;font-size:21px;letter-spacing:-.5px}
+#panel>.card{grid-column:1/-1}
+#panel>.card[hidden]{display:none!important}
+@media(max-width:700px){.admin-welcome{align-items:flex-start;flex-direction:column;padding-top:16px}.overview-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.metric{padding:14px}.admin-nav{margin:0 -2px}.section-heading h2{font-size:19px}}
+@media(min-width:900px){#panel{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.overview-grid{gap:14px}#panel>.card[data-section="members"],#panel>.card[data-section="tasks"],#panel>.card[data-section="proofs"],#panel>.card[data-section="withdrawals"],#panel>.card[data-section="support"]{grid-column:1/-1}}
+
 </style>
 </head>
 <body>
@@ -103,20 +125,24 @@ img{max-width:100%;border-radius:12px;margin-top:8px}
 <div id="login" class="card"><h3 class="goldText">Admin Login</h3><input id="email" type="email" placeholder="Admin email"><input id="pass" type="password" placeholder="Password"><button onclick="login()">Login</button></div>
 
 <div id="panel" style="display:none">
-<div class="card"><h3 class="goldText">Telegram Activation</h3><p class="small">Asks the Telegram bot who joined the channel and activates those members. Runs every minute while this page is open.</p><button onclick="syncTg(true)">Sync Telegram now</button><p class="small" id="tgSync"></p></div>
-<div class="card"><h3 class="goldText">Economy Settings</h3><p class="small">Mining speed, conversion rate and limits. Change these as members grow so payouts stay below your income.</p>
+<div class="admin-welcome"><div><div class="eyebrow">ZFH NETWORK / CONTROL CENTER</div><h1>Operations overview</h1><p>Monitor the mining network and manage member activity from one place.</p></div><div class="live-pill"><i></i> Admin workspace</div></div>
+<div class="overview-grid"><div class="metric"><span>Total members</span><strong id="ovMembers">—</strong><small>Registered accounts</small></div><div class="metric"><span>Active members</span><strong id="ovActive">—</strong><small>Currently activated</small></div><div class="metric"><span>ZFH held</span><strong id="ovZfh">—</strong><small>Across member wallets</small></div><div class="metric"><span>Naira wallets</span><strong id="ovNaira">—</strong><small>Member wallet balances</small></div></div>
+<nav class="admin-nav" aria-label="Admin sections"><button class="nav-btn active" data-target="overview" onclick="activateSection('overview')">Overview</button><button class="nav-btn" data-target="members" onclick="activateSection('members')">Members</button><button class="nav-btn" data-target="pool" onclick="activateSection('pool')">Mining pool</button><button class="nav-btn" data-target="economy" onclick="activateSection('economy')">Economy</button><button class="nav-btn" data-target="tasks" onclick="activateSection('tasks')">Tasks</button><button class="nav-btn" data-target="proofs" onclick="activateSection('proofs')">Proofs</button><button class="nav-btn" data-target="withdrawals" onclick="activateSection('withdrawals')">Withdrawals</button><button class="nav-btn" data-target="support" onclick="activateSection('support')">Support</button><button class="nav-btn" data-target="telegram" onclick="activateSection('telegram')">Telegram</button></nav>
+<div class="section-heading" id="sectionHeading"><span class="eyebrow">NETWORK STATUS</span><h2>Overview</h2><p>Live figures update from your existing Firebase records.</p></div>
+<div class="card" data-section="telegram"><h3 class="goldText">Telegram Activation</h3><p class="small">Asks the Telegram bot who joined the channel and activates those members. Runs every minute while this page is open.</p><button onclick="syncTg(true)">Sync Telegram now</button><p class="small" id="tgSync"></p></div>
+<div class="card" data-section="economy"><h3 class="goldText">Economy Settings</h3><p class="small">Mining speed, conversion rate and limits. Change these as members grow so payouts stay below your income.</p>
 <label>Mining speed (ZFH per second)</label><input id="e_mine" type="number" step="any" value="0.1">
 <label>Naira paid for every 1,000 ZFH</label><input id="e_rate" type="number" step="any" value="1">
 <label>Minimum conversion (ZFH)</label><input id="e_min" type="number" step="any" value="5000">
 <label>Daily conversion limit per member (ZFH)</label><input id="e_cap" type="number" step="any" value="5000">
 <label>Referral bonus (₦)</label><input id="e_ref" type="number" step="any" value="50">
 <button onclick="saveEco()">Save Economy Settings</button><p class="small" id="eco"></p></div>
-<div class="card"><h3 class="goldText">Community Mining Pool</h3><p class="small">One shared allocation for all members. Initializing creates the pool once; members cannot increase it through mining.</p><label>Initial community allocation (ZFH)</label><input id="poolInitial" type="number" value="1000000000" min="1" step="1"><button id="poolInitBtn" onclick="initializePool()">Initialize 1 Billion ZFH Pool</button><div class="task" id="poolAdminStats">Loading pool status...</div></div>
-<div class="card"><h3 class="goldText">Members</h3><p class="small" id="sum"></p><div id="users"></div></div>
-<div class="card"><h3 class="goldText">Add Task (pays ₦)</h3><input id="nt" placeholder="Task title"><input id="np" type="number" placeholder="Pay ₦ e.g 50"><input id="nl" placeholder="Task link https://..."><button onclick="addTask()">+ Add Task</button><h4>All Tasks</h4><div id="tasks"></div></div>
-<div class="card"><h3 class="goldText">Pending Proofs</h3><div id="subs"></div></div>
-<div class="card"><h3 class="goldText">Pending Withdraws</h3><div id="wds"></div></div>
-<div class="card"><h3 class="goldText">Support Chat</h3><div id="chat"></div></div>
+<div class="card" data-section="pool"><h3 class="goldText">Community Mining Pool</h3><p class="small">One shared allocation for all members. Initializing creates the pool once; members cannot increase it through mining.</p><label>Initial community allocation (ZFH)</label><input id="poolInitial" type="number" value="1000000000" min="1" step="1"><button id="poolInitBtn" onclick="initializePool()">Initialize 1 Billion ZFH Pool</button><div class="task" id="poolAdminStats">Loading pool status...</div></div>
+<div class="card" data-section="members"><h3 class="goldText">Members</h3><p class="small" id="sum"></p><div id="users"></div></div>
+<div class="card" data-section="tasks"><h3 class="goldText">Task management</h3><input id="nt" placeholder="Task title"><input id="np" type="number" placeholder="Pay ₦ e.g 50"><input id="nl" placeholder="Task link https://..."><button onclick="addTask()">+ Add Task</button><h4>All Tasks</h4><div id="tasks"></div></div>
+<div class="card" data-section="proofs"><h3 class="goldText">Pending Proofs</h3><div id="subs"></div></div>
+<div class="card" data-section="withdrawals"><h3 class="goldText">Pending Withdrawals</h3><div id="wds"></div></div>
+<div class="card" data-section="support"><h3 class="goldText">Support inbox</h3><div id="chat"></div></div>
 </div>
 
 <script>
@@ -127,6 +153,15 @@ const auth=firebase.auth(),db=firebase.firestore(),FV=firebase.firestore.FieldVa
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let un=[],E=null,POOL=null,usersCache=[],syncing=false;
 const show=v=>{$('login').style.display=v?'none':'block';$('panel').style.display=v?'block':'none';$('out').style.display=v?'block':'none'};
+
+function activateSection(name){
+ const labels={overview:'Overview',members:'Members',pool:'Mining pool',economy:'Economy settings',tasks:'Task management',proofs:'Pending proofs',withdrawals:'Pending withdrawals',support:'Support inbox',telegram:'Telegram activation'};
+ document.querySelectorAll('#panel>.card[data-section]').forEach(card=>{card.hidden=name!=='overview'&&card.dataset.section!==name});
+ document.querySelectorAll('.admin-nav .nav-btn').forEach(btn=>btn.classList.toggle('active',btn.dataset.target===name));
+ $('sectionHeading').querySelector('h2').innerText=labels[name]||'Overview';
+ $('sectionHeading').querySelector('p').innerText=name==='overview'?'Live figures update from your existing Firebase records.':'Manage '+(labels[name]||'network operations').toLowerCase()+' using your existing admin controls.';
+}
+
 async function login(){try{await auth.signInWithEmailAndPassword($('email').value.trim().toLowerCase(),$('pass').value)}catch(e){alert('Wrong email or password')}}
 
 auth.onAuthStateChanged(async u=>{un.forEach(f=>f());un=[];if(!u){show(false);return}
@@ -134,8 +169,8 @@ auth.onAuthStateChanged(async u=>{un.forEach(f=>f());un=[];if(!u){show(false);re
  show(true);const c=n=>db.collection(n),f=e=>console.error(e);
  un.push(c('config').doc('economy').onSnapshot(s=>{if(s.exists){E=s.data();if(!$('e_mine').dataset.set){$('e_mine').dataset.set=1;$('e_mine').value=E.mineRate;$('e_rate').value=E.ngnPer1000;$('e_min').value=E.minConvert;$('e_cap').value=E.dailyCap;$('e_ref').value=E.refBonus}$('eco').innerText='Saved settings are live.'}else $('eco').innerText='Not saved yet. Members cannot mine until you save these settings.'},f));
  un.push(c('config').doc('miningPool').onSnapshot(s=>{POOL=s.exists?s.data():null;renderPoolAdmin()},f));
- un.push(c('users').limit(300).onSnapshot(s=>{usersCache=s.docs.map(d=>({id:d.id,...d.data()}));let z=0,n=0;$('users').innerHTML=s.docs.map(d=>{const x=d.data();z+=x.zfh||0;n+=x.naira||0;return `<div class="task">${esc(x.email)}<br>ZFH ${Number(x.zfh||0).toFixed(2)} | ₦${Number(x.naira||0).toFixed(2)}<br><b>${x.active?'ACTIVE':'NOT ACTIVE'}</b><button class="${x.active?'red':''}" onclick="setActive('${esc(d.id)}',${!x.active})">${x.active?'Deactivate':'Activate'}</button></div>`}).join('')||'None';
-  const owe=E?(z*E.ngnPer1000/1000):0;$('sum').innerHTML='Members: '+s.size+'<br>ZFH held: '+z.toFixed(2)+' (worth ₦'+owe.toFixed(2)+' if all converted)<br>Naira wallets: ₦'+n.toFixed(2)+'<br><b>Total you could owe: ₦'+(owe+n).toFixed(2)+'</b>'},f));
+ un.push(c('users').limit(300).onSnapshot(s=>{usersCache=s.docs.map(d=>({id:d.id,...d.data()}));let z=0,n=0,activeCount=0;$('users').innerHTML=s.docs.map(d=>{const x=d.data();z+=x.zfh||0;n+=x.naira||0;return `<div class="task">${esc(x.email)}<br>ZFH ${Number(x.zfh||0).toFixed(2)} | ₦${Number(x.naira||0).toFixed(2)}<br><b>${x.active?'ACTIVE':'NOT ACTIVE'}</b><button class="${x.active?'red':''}" onclick="setActive('${esc(d.id)}',${!x.active})">${x.active?'Deactivate':'Activate'}</button></div>`}).join('')||'None';
+  const owe=E?(z*E.ngnPer1000/1000):0;$('ovMembers').innerText=s.size.toLocaleString();$('ovActive').innerText=usersCache.filter(u=>u.active).length.toLocaleString();$('ovZfh').innerText=z.toLocaleString(undefined,{maximumFractionDigits:2});$('ovNaira').innerText='₦'+n.toLocaleString(undefined,{maximumFractionDigits:2});$('sum').innerHTML='Members: '+s.size+'<br>ZFH held: '+z.toFixed(2)+' (worth ₦'+owe.toFixed(2)+' if all converted)<br>Naira wallets: ₦'+n.toFixed(2)+'<br><b>Total you could owe: ₦'+(owe+n).toFixed(2)+'</b>'},f));
  un.push(c('tasks').onSnapshot(s=>{$('tasks').innerHTML=s.docs.map(d=>`<div class="task">${esc(d.data().title)} - ₦${Number(d.data().pay)||0}<button class="red" onclick="delTask('${esc(d.id)}')">Delete</button></div>`).join('')||'No task'},f));
  un.push(c('submissions').where('status','==','pending').onSnapshot(s=>{$('subs').innerHTML=s.docs.map(d=>{const x=d.data(),id=esc(d.id);return `<div class="task">${esc(x.email)} - ${esc(x.title)} - ₦${Number(x.pay)||0}<details><summary>View proof</summary>${String(x.proof).startsWith('data:image/')?`<img src="${esc(x.proof)}">`:'No image'}</details><button onclick="approve('${id}')">Approve + Pay</button><button class="red" onclick="reject('${id}')">Reject</button></div>`}).join('')||'None'},f));
  un.push(c('withdrawals').where('status','==','pending').onSnapshot(s=>{$('wds').innerHTML=s.docs.map(d=>{const x=d.data(),id=esc(d.id),detail=x.detail||{},legacy=x.cur!=='NGN';return `<div class="task"><b>${esc(x.email)}</b><br>${legacy?'LEGACY '+esc(x.cur)+' REQUEST — do not pay from this screen':'NGN ₦'+Number(x.amt).toFixed(2)}<br>Bank / wallet: ${esc(detail.bank||'Not recorded')}<br>Account: ****${esc(String(detail.acc||'').slice(-4))}<br>Account name: ${esc(detail.name||'Not recorded')}<br><small>${legacy?'Legacy request: reject and refund only; ask the member to submit a new Naira request.':'Confirm the transfer in your bank app before marking paid.'}</small>${legacy?'':`<button onclick="paid('${id}')">Confirm Payment + Mark Paid</button>`}<button class="red" onclick="refuse('${id}')">Reject + Refund</button></div>`}).join('')||'None'},f));
