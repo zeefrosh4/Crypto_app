@@ -11,7 +11,7 @@ service cloud.firestore {
     function isOn(d) { return d.get('active', false) == true; }
     function mineMs() {
       let t = request.time.toMillis() - resource.data.mineStart.toMillis();
-      return t > 86400000 ? 86400000 : t;
+      return t > 21600000 ? 21600000 : t;
     }
     function poolCreditOk(delta) {
       let before = get(/databases/$(db)/documents/config/miningPool).data;
@@ -103,7 +103,8 @@ service cloud.firestore {
             && request.resource.data.mineStart == request.time)
           || (ch().hasOnly(['zfh','mineStart'])
             && resource.data.mineStart != null
-            && (request.resource.data.mineStart == null || request.resource.data.mineStart == request.time)
+            && request.resource.data.mineStart == null
+            && request.time.toMillis() - resource.data.mineStart.toMillis() >= 21600000
             && request.resource.data.zfh >= resource.data.zfh
             && (request.resource.data.zfh - resource.data.zfh) * 1000 <= (mineMs() + 20000) * cfg().mineRate
             && (request.resource.data.zfh == resource.data.zfh
