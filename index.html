@@ -220,7 +220,22 @@ nav button:hover{box-shadow:none}
 #page-home .dashboard-heading{position:relative;margin:10px 0 14px;padding:24px 20px 22px;border:1px solid rgba(25,217,149,.22);border-radius:22px;background:radial-gradient(ellipse at 100% 0%,rgba(25,217,149,.13),transparent 48%),linear-gradient(145deg,#102a3a,#091a29);box-shadow:0 14px 34px rgba(0,0,0,.22)}
 #page-home .dashboard-heading .eyebrow{display:inline-flex;align-items:center;margin:0 0 12px;padding:6px 9px;border:1px solid rgba(25,217,149,.25);border-radius:7px;background:rgba(25,217,149,.08);color:#8df2c4;font-size:9px;font-weight:850;letter-spacing:2px}
 #page-home .dashboard-heading h1{font-size:clamp(25px,5.5vw,34px);font-weight:850;letter-spacing:-1.1px;line-height:1.15;color:#f0fff7;margin:0}
-</style>
+
+/* Stats page refinement — presentation only */
+.stats-kicker{display:block;color:var(--emerald);font-size:9px;font-weight:850;letter-spacing:2px;margin-bottom:7px}
+.stats-hero{position:relative;overflow:hidden}
+.stats-hero h2{margin:0 0 7px}
+.stats-hero-meta{display:inline-flex;align-items:center;gap:8px;margin-top:15px;padding:8px 11px;border:1px solid #19d99530;border-radius:30px;background:#061b27a8;color:#b9d5d4;font-size:10px}
+.stats-live-dot{width:7px;height:7px;border-radius:50%;background:#19d995;box-shadow:0 0 10px #19d995}
+.stats-card-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}
+.stats-card-heading .stats-kicker{margin-bottom:4px}
+.stats-card-heading .stats-section-title{margin:0}
+.stats-tile-primary{background:linear-gradient(145deg,#123b3a,#0a1d2b);border-color:#19d99538}
+.stats-tile-primary strong{color:#baffdf}
+.stats-transparency{background:linear-gradient(145deg,#0d2635,#091a28)}
+.stats-transparency p{margin-bottom:0;line-height:1.65}
+@media(max-width:420px){.stats-card-heading{align-items:flex-start}.stats-card-heading .stats-pill{margin-top:4px}.stats-tile{padding:13px 11px}}
+\n</style>
 <script data-cfasync="false" src="https://bauval.org/14/5acf5ef5add7726e3d6b769a4dc7e1c8"></script>
 </head>
 <body>
@@ -238,15 +253,44 @@ nav button:hover{box-shadow:none}
 </div>
 
 <div id="page-stats" class="page">
-<div class="stats-hero"><h2>Network Statistics</h2><p>Transparent figures from the ZFH community pool and your own account. Values update from available platform records.</p><div style="margin-top:12px"><span class="stats-pill" id="statsUpdated">Updating live data…</span></div></div>
-<div class="card"><h3 class="stats-section-title">Community mining pool</h3><p class="small">Shared ZFH allocation across the network.</p><div class="stats-grid">
-<div class="stats-tile"><span>Total allocation</span><strong id="sPoolTotal">—</strong><small>Community pool</small></div><div class="stats-tile"><span>Distributed</span><strong id="sDistributed">—</strong><small>ZFH allocated to mining rewards</small></div><div class="stats-tile"><span>Remaining</span><strong id="sRemaining">—</strong><small>ZFH left in the pool</small></div><div class="stats-tile"><span>Pool usage</span><strong id="sPoolUsage">—</strong><small>Share of allocation distributed</small></div>
-</div></div>
-<div class="card"><h3 class="stats-section-title">Your account activity</h3><p class="small">Private statistics for your signed-in account only.</p><div class="stats-grid">
-<div class="stats-tile"><span>Available ZFH</span><strong id="sYourZfh">—</strong><small>Current wallet balance</small></div><div class="stats-tile"><span>Mining status</span><strong id="sMiningStatus">—</strong><small id="sMiningNote">—</small></div><div class="stats-tile"><span>Task submissions</span><strong id="sTasks">—</strong><small id="sTasksNote">—</small></div><div class="stats-tile"><span>Referrals</span><strong id="sReferrals">—</strong><small id="sReferralsNote">—</small></div><div class="stats-tile"><span>Withdrawal requests</span><strong id="sWithdrawals">—</strong><small id="sWithdrawalsNote">—</small></div><div class="stats-tile"><span>Available Naira</span><strong id="sNaira">—</strong><small>Current wallet balance</small></div>
-</div></div>
-<div class="card"><h3 class="stats-section-title">Market and exchange information</h3><div class="stats-status"><span>Exchange listing</span><b>Not listed</b></div><div class="stats-status"><span>Public market price</span><b>Not available</b></div><div class="stats-status"><span>Internal conversion rate</span><b id="sConversionRate">—</b></div><p class="wallet-note">The internal ZFH-to-naira conversion setting is a platform reward rate, not a public market price. ZFH is not currently represented as listed on Binance, Bybit or another exchange.</p></div>
-<div class="card"><h3 class="stats-section-title">Data transparency</h3><p class="small">Community pool figures come from the shared mining-pool record. Personal activity figures come only from your signed-in account. A verified network-wide member count and historical mining chart will be added only when secure aggregate statistics are available.</p></div>
+<div class="stats-hero">
+  <div class="stats-kicker">ZFH NETWORK</div>
+  <h2>Network Statistics</h2>
+  <p>Community pool performance and your account activity.</p>
+  <div class="stats-hero-meta"><span class="stats-live-dot"></span><span id="statsUpdated">Updating live data…</span></div>
+</div>
+<div class="card stats-network-card">
+  <div class="stats-card-heading"><div><span class="stats-kicker">NETWORK ALLOCATION</span><h3 class="stats-section-title">Community mining pool</h3></div><span class="stats-pill">Shared pool</span></div>
+  <div class="stats-grid">
+    <div class="stats-tile stats-tile-primary"><span>Total allocation</span><strong id="sPoolTotal">—</strong><small>ZFH pool supply</small></div>
+    <div class="stats-tile"><span>Distributed</span><strong id="sDistributed">—</strong><small>Mining rewards issued</small></div>
+    <div class="stats-tile"><span>Remaining</span><strong id="sRemaining">—</strong><small>Available pool balance</small></div>
+    <div class="stats-tile"><span>Pool usage</span><strong id="sPoolUsage">—</strong><small>Allocation distributed</small></div>
+  </div>
+</div>
+<div class="card">
+  <div class="stats-card-heading"><div><span class="stats-kicker">MEMBER OVERVIEW</span><h3 class="stats-section-title">Your account activity</h3></div><span class="stats-pill">Private</span></div>
+  <div class="stats-grid">
+    <div class="stats-tile stats-tile-primary"><span>Available ZFH</span><strong id="sYourZfh">—</strong><small>Current wallet balance</small></div>
+    <div class="stats-tile"><span>Mining status</span><strong id="sMiningStatus">—</strong><small id="sMiningNote">—</small></div>
+    <div class="stats-tile"><span>Task submissions</span><strong id="sTasks">—</strong><small id="sTasksNote">—</small></div>
+    <div class="stats-tile"><span>Referrals</span><strong id="sReferrals">—</strong><small id="sReferralsNote">—</small></div>
+    <div class="stats-tile"><span>Withdrawal requests</span><strong id="sWithdrawals">—</strong><small id="sWithdrawalsNote">—</small></div>
+    <div class="stats-tile"><span>Available Naira</span><strong id="sNaira">—</strong><small>Current wallet balance</small></div>
+  </div>
+</div>
+<div class="card">
+  <div class="stats-card-heading"><div><span class="stats-kicker">MARKET INFORMATION</span><h3 class="stats-section-title">Exchange status</h3></div><span class="stats-pill">Current status</span></div>
+  <div class="stats-status"><span>Exchange listing</span><b>Not listed</b></div>
+  <div class="stats-status"><span>Public market price</span><b>Not available</b></div>
+  <div class="stats-status"><span>Internal conversion rate</span><b id="sConversionRate">—</b></div>
+  <p class="wallet-note">The internal conversion rate is a platform setting, not a public market price. ZFH is not currently listed on Binance, Bybit or another exchange.</p>
+</div>
+<div class="card stats-transparency">
+  <span class="stats-kicker">DATA TRANSPARENCY</span>
+  <h3 class="stats-section-title">Live figures, clearly separated</h3>
+  <p class="small">Pool figures come from the shared mining-pool record. Your activity and wallet figures are private to your signed-in account. Network-wide member totals and historical charts will appear when verified aggregate data is available.</p>
+</div>
 </div>
 <div id="page-tasks" class="page"><div class="card"><h3 class="goldText">📋 Tasks (paid in ₦)</h3><div id="tasks"></div></div></div>
 
