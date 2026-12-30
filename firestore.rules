@@ -3,7 +3,7 @@ service cloud.firestore {
   match /databases/{db}/documents {
 
     function si() { return request.auth != null; }
-    function admin() { return si() && (request.auth.uid == 'AzOcJongD7ZNNS8EMuKXFNI8XzJ2' || request.auth.uid == '0wnITF8lKjT31FaKYA4TmKTr9w02'); }
+    function admin() { return si() && request.auth.uid == '96nuCGmTJGTuywDu14IpMVwG4o63'; }
     function em() { return request.auth.token.email.lower(); }
     function up(u) { return /databases/$(db)/documents/users/$(u); }
     function cfg() { return get(/databases/$(db)/documents/config/economy).data; }
