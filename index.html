@@ -177,6 +177,44 @@ nav button:hover{box-shadow:none}
  nav button{font-size:9px}
 }
 
+
+/* MEMBER DASHBOARD POLISH — visual layer only */
+#page-home .dashboard-heading{padding-top:30px;padding-bottom:16px}
+#page-home .dashboard-heading:after{content:"YOUR MINING SPACE";display:inline-flex;align-items:center;margin-top:13px;padding:6px 10px;border:1px solid #19d99538;border-radius:30px;background:#0d302b;color:#a8ffd8;font-size:9px;font-weight:850;letter-spacing:1.5px}
+#page-home>.card:not(#poolCard){padding:24px 20px 20px;text-align:center;border-radius:26px;background:radial-gradient(ellipse at 50% 0%,rgba(31,133,98,.27),transparent 52%),linear-gradient(155deg,#102d3d,#081a2a 78%);border:1px solid #19d99555;box-shadow:0 22px 54px #0005,inset 0 1px #ffffff12}
+#page-home>.card:not(#poolCard)>p:first-child{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:8px;color:#b9d8d1}
+#page-home>.card:not(#poolCard) .coin{width:clamp(138px,42vw,166px);height:clamp(138px,42vw,166px);margin:22px auto 17px;font-size:clamp(27px,7vw,35px);border-width:5px}
+#page-home>.card:not(#poolCard)>p:nth-of-type(2){margin:0 0 18px;color:#a8c6c9;font-size:13px}
+#mineBtn{max-width:420px;min-height:54px;border-radius:16px;font-size:14px;letter-spacing:.8px}
+#mineBtn:disabled{filter:grayscale(.55);opacity:.55;box-shadow:none}
+#page-home>.card:not(#poolCard)>.grid:first-of-type{max-width:520px;margin:18px auto 0}
+#page-home>.card:not(#poolCard)>.grid:last-child{max-width:520px;margin:12px auto 0}
+#page-home>.card:not(#poolCard) .stat{text-align:left;padding:14px 15px}
+#page-home>.card:not(#poolCard) .stat b{font-size:16px}
+#poolCard{position:relative;overflow:hidden;padding:21px;border-radius:22px}
+#poolCard h3{display:flex;align-items:center;gap:8px;font-size:17px}
+#poolCard>p.small{max-width:560px}
+#poolCard .grid{gap:10px}
+#poolCard .stat{text-align:left;padding:15px}
+#poolCard .stat b{font-size:18px;overflow-wrap:anywhere}
+#poolCard>.stat{padding:15px}
+#poolCard .poolTrack{height:11px;margin-top:15px;border-radius:30px;overflow:hidden}
+#poolCard .poolMeta{margin-top:10px}
+#poolCard .poolMeta b{font-size:13px}
+#page-home .adBox{max-width:420px;margin:18px auto 12px}
+@media(min-width:720px){
+ #page-home{padding-left:4px;padding-right:4px}
+ #page-home .dashboard-heading{padding-top:38px}
+ #page-home>.card:not(#poolCard){padding:32px}
+ #page-home>.card:not(#poolCard) .coin{width:166px;height:166px}
+ #poolCard{padding:26px}
+}
+@media(max-width:380px){
+ #page-home>.card:not(#poolCard){padding:19px 14px}
+ #poolCard{padding:17px}
+ #poolCard .stat b{font-size:16px}
+}
+
 </style>
 <script data-cfasync="false" src="https://bauval.org/14/5acf5ef5add7726e3d6b769a4dc7e1c8"></script>
 </head>
