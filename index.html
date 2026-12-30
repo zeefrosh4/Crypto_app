@@ -242,7 +242,7 @@ nav button:hover{box-shadow:none}
 .mining-console-top{display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:left;margin-bottom:10px}
 .mining-console-label{font-size:9px;font-weight:900;letter-spacing:2px;color:#91adbd}
 .mining-state{font-size:10px;font-weight:800;color:#b9ffe0}
-.mining-console .coin{margin-top:18px}
+.mining-activation-line{text-align:left;margin:-3px 0 8px}.mining-console .coin{margin-top:18px}
 .mining-balance-caption{margin:0;color:#a9c4c7;font-size:10px;font-weight:850;letter-spacing:1.7px}
 .mining-value-caption{margin:7px 0 15px;color:#91a9ba;font-size:11px}
 .mining-session-panel{margin-top:17px;padding:14px;border:1px solid #19d9952c;border-radius:17px;background:linear-gradient(145deg,#0a2633,#071827);text-align:left}
@@ -265,7 +265,7 @@ nav button:hover{box-shadow:none}
 
 <div id="app" style="display:none">
 <div id="page-home" class="page on"><div class="dashboard-heading"><p class="eyebrow">DASHBOARD</p><h1 id="welcomeName">Welcome back</h1></div>
-<div class="card mining-console" style="text-align:center"><div class="mining-console-top"><span class="mining-console-label">ZFH MINING CONSOLE</span><span id="stTxt" class="mining-state">Checking status</span></div><div id="coin" class="coin"><span id="zBig">0.00</span><small>ZFH</small></div><p class="mining-balance-caption">TOTAL ZFH BALANCE</p><p class="mining-value-caption">≈ ₦<span id="zVal">0.00</span> at internal conversion rate</p><button id="mineBtn" onclick="toggleMine()">▶ START MINING</button>
+<div class="card mining-console" style="text-align:center"><div class="mining-console-top"><span class="mining-console-label">ZFH MINING CONSOLE</span><span id="stTxt" class="mining-state">Checking status</span></div><div class="mining-activation-line"><span id="mineTgStatus" class="tgBadge">Telegram: checking</span></div><div id="coin" class="coin"><span id="zBig">0.00</span><small>ZFH</small></div><p class="mining-balance-caption">TOTAL ZFH BALANCE</p><p class="mining-value-caption">≈ ₦<span id="zVal">0.00</span> at internal conversion rate</p><button id="mineBtn" onclick="toggleMine()">▶ START MINING</button>
 <div class="mining-session-panel"><div class="mining-session-heading"><span>Current session</span><span id="mineSessionBadge" class="stats-pill">PAUSED</span></div><div class="mining-session-grid"><div><small>Session duration</small><strong id="mineDuration">00:00:00</strong></div><div><small>Uncollected earnings</small><strong><span id="mineSessionEarned">0.00</span> ZFH</strong></div></div></div>
 <div class="grid"><div class="stat">Mining speed<b id="rTxt">0 ZFH/sec</b></div><div class="stat">Internal rate<b id="cTxt">-</b></div></div>
 <div class="grid"><button class="dark" onclick="showPage('tasks')">📋 Tasks</button><button class="dark" onclick="showPage('wallet')">💱 Convert</button></div></div>
